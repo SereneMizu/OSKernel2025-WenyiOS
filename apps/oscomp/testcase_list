@@ -17,10 +17,10 @@ busybox cp /musl/lib/libc.so /lib/ld-musl-riscv64.so.1
 busybox cp /musl/lib/libc.so /lib/ld-linux-loongarch-lp64d.so.1
 busybox cp /musl/lib/libc.so /lib/ld-linux-x86-64.so.2
 busybox cp /musl/lib/libc.so /lib/ld-musl-x86_64.so.1
-busybox cp /musl/dlopen_dso.so /lib/dlopen_dso.so
-busybox cp /musl/tls_align_dso.so /lib/tls_align_dso.so
-busybox cp /musl/tls_get_new-dtv_dso.so /lib/tls_get_new-dtv_dso.so
-busybox cp /musl/dtls_init_dso.so /lib/dtls_init_dso.so
+busybox cp /musl/lib/dlopen_dso.so /lib/dlopen_dso.so
+busybox cp /musl/lib/tls_align_dso.so /lib/tls_align_dso.so
+busybox cp /musl/lib/tls_get_new-dtv_dso.so /lib/tls_get_new-dtv_dso.so
+busybox cp /musl/lib/dtls_init_dso.so /lib/dtls_init_dso.so
 busybox rm -rf /lib64/
 busybox cp -r /lib /lib64
 busybox cp /musl/lib/libc.so /lib64/ld-musl-loongarch-lp64d.so.1
@@ -30,6 +30,9 @@ busybox ls -l /lib64/
 echo "#### OS COMP TEST GROUP START basic-glibc ####"
 ./basic_testcode.sh
 echo "#### OS COMP TEST GROUP END basic-glibc ####"
+echo "#### OS COMP TEST GROUP START libctest-glibc ####"
+./libctest_testcode.sh
+echo "#### OS COMP TEST GROUP END libctest-glibc ####"
 echo "#### OS COMP TEST GROUP START lua-glibc ####"
 ./lua_testcode.sh
 echo "#### OS COMP TEST GROUP END lua-glibc ####"
@@ -39,6 +42,3 @@ echo "#### OS COMP TEST GROUP END busybox-glibc ####"
 echo "#### OS COMP TEST GROUP START iozone-glibc ####"
 ./iozone_testcode.sh
 echo "#### OS COMP TEST GROUP END iozone-glibc ####"
-echo "#### OS COMP TEST GROUP START libctest-glibc ####"
-./libctest_testcode.sh
-echo "#### OS COMP TEST GROUP END libctest-glibc ####"
