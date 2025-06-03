@@ -116,6 +116,7 @@ checksum = "ace50bade8e6234aa140d9a2f552bbee1db4d353f69b8217bc503490fc1a9f26"
 [[package]]
 name = "axalloc"
 version = "0.1.0"
+source = "git+https://github.com/oscomp/arceos.git#f29b2482962f77e62d1c4f497cb7367ebc0e6da4"
 dependencies = [
  "allocator",
  "axerrno",
@@ -157,6 +158,7 @@ dependencies = [
 [[package]]
 name = "axdriver"
 version = "0.1.0"
+source = "git+https://github.com/oscomp/arceos.git#f29b2482962f77e62d1c4f497cb7367ebc0e6da4"
 dependencies = [
  "axalloc",
  "axconfig",

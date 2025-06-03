@@ -11,3 +11,5 @@ apps/*/build/
 !/vendor/**/Cargo.lock
 /.axconfig.*
 *.img
+kernel-la
+kernel-rv
