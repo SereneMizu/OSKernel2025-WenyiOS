@@ -12,6 +12,7 @@ busybox mkdir -p /lib
 # TODO: use symlink instead of cp
 busybox cp /musl/lib/libc.so /lib/ld-musl-aarch64.so.1
 busybox cp /musl/lib/libc.so /lib/ld-linux-riscv64-lp64.so.1
+busybox cp /musl/lib/libc.so /lib/ld-linux-riscv64-lp64d.so.1
 busybox cp /musl/lib/libc.so /lib/ld-musl-riscv64.so.1
 busybox cp /musl/lib/libc.so /lib/ld-linux-loongarch-lp64d.so.1
 busybox cp /musl/lib/libc.so /lib/ld-linux-x86-64.so.2
