@@ -33,6 +33,7 @@ busybox ls -l /lib64/
 /musl/basic_testcode.sh
 /musl/libctest_testcode.sh
 /musl/lua_testcode.sh
+/musl/busybox_testcode.sh
 /musl/iozone_testcode.sh
 
 # ============ test cases compiled with glibc ============
@@ -46,4 +47,5 @@ busybox ls -l /lib64/
 /glibc/basic_testcode.sh
 /glibc/libctest_testcode.sh
 /glibc/lua_testcode.sh
+/glibc/busybox_testcode.sh
 /glibc/iozone_testcode.sh
