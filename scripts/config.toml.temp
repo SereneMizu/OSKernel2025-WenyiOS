@@ -62,14 +62,18 @@ git = "https://github.com/jasonwhite/syscalls.git"
 rev = "92624de"
 replace-with = "vendored-sources"
 
+[source."git+https://github.com/oscomp/arceos.git"]
+git = "https://github.com/oscomp/arceos.git"
+replace-with = "vendored-sources"
+
 [source."git+https://github.com/rafalh/rust-fatfs?rev=85f06e0"]
 git = "https://github.com/rafalh/rust-fatfs"
 rev = "85f06e0"
 replace-with = "vendored-sources"
 
-[source."git+https://github.com/rcore-os/smoltcp.git?rev=2ade274"]
+[source."git+https://github.com/rcore-os/smoltcp.git?rev=8bf9a9a"]
 git = "https://github.com/rcore-os/smoltcp.git"
-rev = "2ade274"
+rev = "8bf9a9a"
 replace-with = "vendored-sources"
 
 [source.vendored-sources]

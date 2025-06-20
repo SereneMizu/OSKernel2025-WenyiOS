@@ -13,7 +13,7 @@
 edition = "2021"
 rust-version = "1.65"
 name = "smoltcp"
-version = "0.10.0"
+version = "0.11.0"
 authors = ["whitequark <whitequark@whitequark.org>"]
 build = "build.rs"
 autolib = false
@@ -80,8 +80,7 @@ default = [
 ]
 defmt = [
     "dep:defmt",
-    "heapless/defmt",
-    "heapless/defmt-impl",
+    "heapless/defmt-03",
 ]
 dns-max-name-size-128 = []
 dns-max-name-size-255 = []
@@ -178,6 +177,13 @@ iface-neighbor-cache-count-6 = []
 iface-neighbor-cache-count-64 = []
 iface-neighbor-cache-count-7 = []
 iface-neighbor-cache-count-8 = []
+ipv6-hbh-max-options-1 = []
+ipv6-hbh-max-options-16 = []
+ipv6-hbh-max-options-2 = []
+ipv6-hbh-max-options-3 = []
+ipv6-hbh-max-options-32 = []
+ipv6-hbh-max-options-4 = []
+ipv6-hbh-max-options-8 = []
 medium-ethernet = ["socket"]
 medium-ieee802154 = [
     "socket",
@@ -197,6 +203,12 @@ phy-tuntap_interface = [
 proto-dhcpv4 = ["proto-ipv4"]
 proto-dns = []
 proto-igmp = ["proto-ipv4"]
+proto-ipsec = [
+    "proto-ipsec-ah",
+    "proto-ipsec-esp",
+]
+proto-ipsec-ah = []
+proto-ipsec-esp = []
 proto-ipv4 = []
 proto-ipv4-fragmentation = [
     "proto-ipv4",
@@ -262,6 +274,8 @@ socket-icmp = ["socket"]
 socket-mdns = ["socket-dns"]
 socket-raw = ["socket"]
 socket-tcp = ["socket"]
+socket-tcp-cubic = []
+socket-tcp-reno = []
 socket-udp = ["socket"]
 std = [
     "managed/std",
@@ -430,7 +444,7 @@ path = "benches/bench.rs"
 
 [dependencies]
 cfg-if = "1.0.0"
-heapless = "0.7.15"
+heapless = "0.8"
 
 [dependencies.bitflags]
 version = "1.0"

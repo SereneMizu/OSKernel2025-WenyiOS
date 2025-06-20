@@ -88,7 +88,6 @@ impl<'a> phy::TxToken for StmPhyTxToken<'a> {
 "##
 )]
 
-use crate::iface::SocketSet;
 use crate::time::Instant;
 
 #[cfg(all(
@@ -150,9 +149,12 @@ pub use self::tuntap_interface::TunTapInterface;
 /// default values and then set the fields you want. This makes adding metadata
 /// fields a non-breaking change.
 ///
-/// ```rust,ignore
-/// let mut meta = PacketMeta::new();
-/// meta.id = 15;
+/// ```rust
+/// let mut meta = smoltcp::phy::PacketMeta::default();
+/// #[cfg(feature = "packetmeta-id")]
+/// {
+///     meta.id = 15;
+/// }
 /// ```
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 #[derive(Debug, PartialEq, Eq, Hash, Clone, Copy, Default)]
@@ -372,15 +374,16 @@ pub trait RxToken {
     where
         F: FnOnce(&mut [u8]) -> R;
 
-    /// Preprocess the incomming packet before it is passed to the stack.
-    ///
-    /// e.g., prepare TCP sockets when received a SYN packet.
-    fn preprocess(&self, _sockets: &mut SocketSet<'_>) {}
-
     /// The Packet ID associated with the frame received by this [`RxToken`]
     fn meta(&self) -> PacketMeta {
         PacketMeta::default()
     }
+
+    /// Preprocess the incomming packet before it is passed to the stack.
+    ///
+    /// e.g., prepare TCP sockets when received a SYN packet.
+    #[cfg(feature = "socket")]
+    fn preprocess(&self, _sockets: &mut crate::iface::SocketSet<'_>) {}
 }
 
 /// A token to transmit a single network packet.
