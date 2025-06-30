@@ -1,5 +1,5 @@
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/oscomp/starry-next)
-# StarryOS
+# WenyiOS
 
 [![CI](https://github.com/arceos-org/starry-next/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/arceos-org/starry-next/actions/workflows/ci.yml)
 
@@ -230,3 +230,11 @@ If you want to add **executable file** directly, the specific steps are as follo
       ```
 
       This completes the execution of the custom test case.
+
+## Docs
+The document for OS competition are as follows:
+```
+docs/初赛文档.pdf
+docs/2025OS比赛初赛PPT.pptx
+演示视频链接：https://pan.baidu.com/share/init?surl=_cTLKSfyodwshTFKWtpfLg&pwd=afgi
+```
