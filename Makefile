@@ -1,7 +1,7 @@
 AX_ROOT ?= $(PWD)/arceos
 AX_TESTCASE ?= nimbos
 ARCH ?= x86_64
-LOG ?= off
+LOG ?= debug
 AX_TESTCASES_LIST=$(shell cat ./apps/$(AX_TESTCASE)/testcase_list | tr '\n' ',')
 FEATURES ?= fp_simd
 
@@ -80,7 +80,7 @@ test_build: ax_root
 	@cp -r $(PWD)/bin/* /root/.cargo/bin
 	@rustup override set nightly-2025-01-18
 	$(MAKE) defconfig EXTRA_CONFIG=$(EXTRA_CONFIG) ARCH=$(ARCH)
-	@make -C $(AX_ROOT) A=$(PWD) EXTRA_CONFIG=$(EXTRA_CONFIG) BLK=y NET=y FEATURES=fp_simd,lwext4_rs LOG=off build
+	@make -C $(AX_ROOT) A=$(PWD) EXTRA_CONFIG=$(EXTRA_CONFIG) LOG=$(LOG) BLK=y NET=y FEATURES=fp_simd,lwext4_rs build
 	@if [ "$(ARCH)" = "riscv64" ]; then \
 		cp $(OUT_BIN) kernel-rv; \
 	else \
