@@ -1,4 +1,4 @@
-use core::ffi::{c_int, c_long};
+use core::ffi::{c_int, c_long, c_uint};
 
 use alloc::vec;
 use axerrno::{LinuxError, LinuxResult};
@@ -202,4 +202,73 @@ pub fn sys_pwrite64(
     let file = file.inner();
     let write_len = file.write_at(offset as _, buf)?;
     Ok(write_len as _)
+}
+
+pub fn sys_copy_file_range(
+    fd_in: c_int,
+    off_in: UserPtr<u64>,
+    fd_out: c_int,
+    off_out: UserPtr<u64>,
+    len: usize,
+    _flags: c_uint,
+) -> LinuxResult<isize> {
+    debug!(
+        "sys_copy_file_range <= fd_in: {}, off_in: {}, fd_out: {}, off_out: {}, len: {}",
+        fd_in,
+        !off_in.is_null(),
+        fd_out,
+        !off_out.is_null(),
+        len
+    );
+
+    let src_file = File::from_fd(fd_in)?;
+    let dest_file = File::from_fd(fd_out)?;
+    let mut off_in_val = nullable!(off_in.get_as_mut())?;
+    let mut off_out_val = nullable!(off_out.get_as_mut())?;
+
+    let mut total_copied = 0;
+    let buffer_size = 4096;
+    let mut buffer = vec![0; buffer_size];
+
+    while total_copied < len {
+        let bytes_to_read = (len - total_copied).min(buffer_size);
+
+        // 读
+        let bytes_read = if let Some(off) = off_in_val.as_mut() {
+            src_file
+                .inner()
+                .read_at(**off, &mut buffer[0..bytes_to_read])?
+        } else {
+            let read = src_file.inner().read(&mut buffer[0..bytes_to_read])?;
+            src_file.inner().seek(SeekFrom::Current(read as i64))?;
+            read
+        };
+
+        if bytes_read == 0 {
+            break; // 到达文件末尾
+        }
+
+        let bytes_written = if let Some(off) = off_out_val.as_mut() {
+            dest_file.inner().write_at(**off, &buffer[0..bytes_read])?
+        } else {
+            let written = dest_file.inner().write(&buffer[0..bytes_read])?;
+            dest_file.inner().seek(SeekFrom::Current(written as i64))?;
+            written
+        };
+
+        if bytes_written != bytes_read {
+            return Err(LinuxError::EIO);
+        }
+
+        total_copied += bytes_written;
+
+        if let Some(off) = off_in_val.as_mut() {
+            **off += bytes_written as u64;
+        }
+        if let Some(off) = off_out_val.as_mut() {
+            **off += bytes_written as u64;
+        }
+    }
+
+    Ok(total_copied as isize)
 }

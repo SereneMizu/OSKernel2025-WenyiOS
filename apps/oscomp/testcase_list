@@ -1,14 +1,14 @@
-/musl/busybox mkdir -p /bin
-/musl/busybox cp /musl/busybox /bin/busybox
-busybox cp /musl/busybox /bin/ls
-# busybox cp /musl/busybox /bin/find
-# busybox cp /musl/busybox /bin/sh
-cd /
-echo "begin ls"
-# find /
-ls -lh /musl
-echo "end ls"
-exit
+# /musl/busybox mkdir -p /bin
+# /musl/busybox cp /musl/busybox /bin/busybox
+# busybox cp /musl/busybox /bin/ls
+# # busybox cp /musl/busybox /bin/find
+# # busybox cp /musl/busybox /bin/sh
+# cd /
+# echo "begin ls"
+# # find /
+# ls -lh /musl
+# echo "end ls"
+# exit
 /copy-file-range-test-1
 exit
 
