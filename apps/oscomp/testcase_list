@@ -1,6 +1,7 @@
-# /musl/busybox mkdir -p /bin
-# /musl/busybox cp /musl/busybox /bin/busybox
-# busybox cp /musl/busybox /bin/ls
+#!/usr/bin/env bash
+/musl/busybox mkdir -p /bin
+/musl/busybox cp /musl/busybox /bin/busybox
+busybox cp /musl/busybox /bin/ls
 # # busybox cp /musl/busybox /bin/find
 # # busybox cp /musl/busybox /bin/sh
 # cd /
@@ -9,7 +10,10 @@
 # ls -lh /musl
 # echo "end ls"
 # exit
+cd /
+ls -l /
 /copy-file-range-test-1
+ls -l /
 exit
 
 /copy-file-range-test-2
