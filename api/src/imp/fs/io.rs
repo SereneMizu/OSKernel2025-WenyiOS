@@ -212,7 +212,7 @@ pub fn sys_copy_file_range(
     len: usize,
     flags: c_uint,
 ) -> LinuxResult<isize> {
-    debug!(
+    warn!(
         "sys_copy_file_range <= fd_in: {}, off_in: {}, fd_out: {}, off_out: {}, len: {}",
         fd_in,
         !off_in.is_null(),
@@ -227,25 +227,41 @@ pub fn sys_copy_file_range(
     if fd_in < 0 || fd_out < 0 {
         return Err(LinuxError::EBADF);
     }
-
+    if len == 0 {
+        return Ok(0);
+    }
     let src_file = File::from_fd(fd_in)?;
     let dest_file = File::from_fd(fd_out)?;
 
     let mut off_in_val = nullable!(off_in.get_as_mut())?;
     let mut off_out_val = nullable!(off_out.get_as_mut())?;
 
-    debug!(
+    warn!(
         "sys_copy_file_range <= off_in_val: {:?}, off_out_val: {:?}",
         off_in_val, off_out_val
     );
 
-    // if fd_in == fd_out {
-    //     let in_off = off_in_val.clone().cloned().unwrap_or(0);
-    //     let out_off = off_out_val.clone().cloned().unwrap_or(0);
-    //     if in_off < out_off + len as u64 && out_off < in_off + len as u64 {
-    //         return Err(LinuxError::EINVAL);
-    //     }
-    // }
+    // 检查重叠区域但不转移所有权
+    if fd_in == fd_out {
+        // 使用 as_ref() 获取内部值的引用而不消耗 Option
+        let in_off = off_in_val.as_ref().map(|x| **x).unwrap_or_else(|| {
+            // 安全地获取当前位置而不改变状态
+            src_file.inner().seek(SeekFrom::Current(0)).unwrap_or(0) as u64
+        });
+
+        let out_off = off_out_val
+            .as_ref()
+            .map(|x| **x)
+            .unwrap_or_else(|| dest_file.inner().seek(SeekFrom::Current(0)).unwrap_or(0) as u64);
+
+        // 使用数学公式检查重叠
+        let in_end = in_off.checked_add(len as u64).ok_or(LinuxError::EINVAL)?;
+        let out_end = out_off.checked_add(len as u64).ok_or(LinuxError::EINVAL)?;
+
+        if (in_off < out_end) && (out_off < in_end) {
+            return Err(LinuxError::EINVAL);
+        }
+    }
 
     // 不对？
     // let src_file_size = src_file.stat()?.size;
@@ -254,57 +270,52 @@ pub fn sys_copy_file_range(
     let src_file_size = src_file.inner().get_attr()?.size();
     let dest_file_size = dest_file.inner().get_attr()?.size();
 
-    debug!(
+    warn!(
         "sys_copy_file_range <= src_file_size: {}, dest_file_size: {}",
         src_file_size, dest_file_size
     );
 
     let mut total_copied = 0;
     let buffer_size = 0x4000;
+    // let buffer_size = 0x4;
     let mut buffer = vec![0; buffer_size];
 
-    while total_copied <= len {
+    let mut counter = 1;
+    while total_copied < len {
         let bytes_to_read = (len - total_copied).min(buffer_size);
 
         // 读
-        let bytes_read = if let Some(off) = off_in_val.as_mut() {
-            src_file
+        let bytes_read = match &mut off_in_val {
+            Some(off) => src_file
                 .inner()
-                .read_at(**off, &mut buffer[0..bytes_to_read])?
-        } else {
-            let read = src_file.inner().read(&mut buffer[0..bytes_to_read])?;
-            src_file.inner().seek(SeekFrom::Current(read as i64))?;
-            read
+                .read_at(**off, &mut buffer[..bytes_to_read])?,
+            None => src_file.inner().read(&mut buffer[..bytes_to_read])?, // 自动更新位置
         };
 
         if bytes_read == 0 {
             break; // 到达文件末尾
         }
-        let bytes_to_write = bytes_read.min(bytes_to_read);
 
-        let bytes_written = if let Some(off) = off_out_val.as_mut() {
-            dest_file
-                .inner()
-                .write_at(**off, &buffer[0..bytes_to_write])?
-        } else {
-            let written = dest_file.inner().write(&buffer[0..bytes_to_write])?;
-            dest_file.inner().seek(SeekFrom::Current(written as i64))?;
-            written
+        let bytes_written = match &mut off_out_val {
+            Some(off) => dest_file.inner().write_at(**off, &buffer[..bytes_read])?,
+            None => dest_file.inner().write(&buffer[..bytes_read])?, // 自动更新位置
         };
 
         if bytes_written != bytes_read {
             return Err(LinuxError::EIO);
         }
 
+        if let Some(off) = &mut off_in_val {
+            **off += bytes_written as u64
+        }
+        if let Some(off) = &mut off_out_val {
+            **off += bytes_written as u64
+        }
         total_copied += bytes_written;
 
-        if let Some(off) = off_in_val.as_mut() {
-            **off += bytes_written as u64;
-        }
-        if let Some(off) = off_out_val.as_mut() {
-            **off += bytes_written as u64;
-        }
+        warn!("copy {} bytes ,counter {}", bytes_written, counter);
+        counter = counter + 1;
     }
-    debug!("sys_copy_file_range <= total_copied: {}", total_copied);
+    warn!("sys_copy_file_range <= total_copied: {}", total_copied);
     Ok(total_copied as isize)
 }
