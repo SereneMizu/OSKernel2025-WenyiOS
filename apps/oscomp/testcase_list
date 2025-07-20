@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-/musl/busybox mkdir -p /bin
-/musl/busybox cp /musl/busybox /bin/busybox
-busybox cp /musl/busybox /bin/ls
+/busybox mkdir -p /bin
+/busybox cp /busybox /bin/busybox
+busybox cp /busybox /bin/ls
 # # busybox cp /musl/busybox /bin/find
 # # busybox cp /musl/busybox /bin/sh
 # cd /
@@ -12,9 +12,10 @@ busybox cp /musl/busybox /bin/ls
 # exit
 cd /
 ls -l /
-/copy-file-range-test-1
+/copy-file-range-test-3
+
 ls -l /
-exit
+exit 0
 
 /copy-file-range-test-2
 /copy-file-range-test-3
