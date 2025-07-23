@@ -6,4 +6,4 @@ else
         cmd="/bin/bash -c $@"
 fi
 
-sudo docker run --rm -it --privileged -w /work -v $(pwd):/work docker.educg.net/cg/os-contest:20250516 sh -c "mkdir -p /work && exec $cmd"
+sudo docker run --rm -it --privileged -w /work -v $(pwd):/work docker.educg.net/cg/os-contest:20250714  sh -c "mkdir -p /work && exec $cmd"
