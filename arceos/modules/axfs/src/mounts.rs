@@ -2,6 +2,8 @@ use alloc::sync::Arc;
 use axfs_vfs::{VfsNodeType, VfsOps, VfsResult};
 
 use crate::fs;
+use crate::proc_interrupts::ProcInterruptsFile;
+use crate::readonly_ramfs::{ReadOnlyDirNode, ReadOnlyRamFileSystem};
 
 #[cfg(feature = "devfs")]
 pub(crate) fn devfs() -> Arc<fs::devfs::DeviceFileSystem> {
@@ -29,37 +31,35 @@ pub(crate) fn ramfs() -> Arc<fs::ramfs::RamFileSystem> {
 }
 
 #[cfg(feature = "procfs")]
-pub(crate) fn procfs() -> VfsResult<Arc<fs::ramfs::RamFileSystem>> {
-    let procfs = fs::ramfs::RamFileSystem::new();
-    let proc_root = procfs.root_dir();
+pub(crate) fn procfs() -> VfsResult<Arc<ReadOnlyRamFileSystem>> {
+    let procfs = Arc::new(ReadOnlyRamFileSystem::new());
+    let proc_root = procfs.root_dir_node();
 
-    // Create /proc/sys/net/core/somaxconn
-    proc_root.create("sys", VfsNodeType::Dir)?;
-    proc_root.create("sys/net", VfsNodeType::Dir)?;
-    proc_root.create("sys/net/core", VfsNodeType::Dir)?;
-    proc_root.create("sys/net/core/somaxconn", VfsNodeType::File)?;
-    let file_somaxconn = proc_root.clone().lookup("./sys/net/core/somaxconn")?;
-    file_somaxconn.write_at(0, b"4096\n")?;
+    // // Create /proc/sys/net/core/somaxconn
+    // let sys_dir = proc_root.create_subdir("sys")?;
+    // let net_dir = sys_dir.create_subdir("net")?;
+    // let core_dir = net_dir.create_subdir("core")?;
+    // core_dir.create_readonly_file("somaxconn", "")?;
 
-    // Create /proc/sys/vm/overcommit_memory
-    proc_root.create("sys/vm", VfsNodeType::Dir)?;
-    proc_root.create("sys/vm/overcommit_memory", VfsNodeType::File)?;
-    let file_over = proc_root.clone().lookup("./sys/vm/overcommit_memory")?;
-    file_over.write_at(0, b"0\n")?;
+    // // Create /proc/sys/vm/overcommit_memory
+    // let vm_dir = sys_dir.create_subdir("vm")?;
+    // vm_dir.create_readonly_file("overcommit_memory", "")?;
 
-    // Create /proc/meminfo
-    // TODO: stub
-    proc_root.create("meminfo", VfsNodeType::File)?;
+    // // Create /proc/meminfo
+    // proc_root.create_readonly_file("meminfo", "")?;
 
-    // Create /proc/mounts
-    // TODO: stub
-    proc_root.create("mounts", VfsNodeType::File)?;
+    // // Create /proc/mounts
+    // proc_root.create_readonly_file("mounts", "")?;
 
-    // Create /proc/self/stat
-    proc_root.create("self", VfsNodeType::Dir)?;
-    proc_root.create("self/stat", VfsNodeType::File)?;
+    // // Create /proc/self/stat
+    // let self_dir = proc_root.create_subdir("self")?;
+    // self_dir.create_readonly_file("stat", "")?;
 
-    Ok(Arc::new(procfs))
+    // 添加 /proc/interrupts 节点
+    let interrupts_file = Arc::new(ProcInterruptsFile::new());
+    proc_root.add_custom_node("interrupts", interrupts_file)?;
+
+    Ok(procfs)
 }
 
 #[cfg(feature = "sysfs")]

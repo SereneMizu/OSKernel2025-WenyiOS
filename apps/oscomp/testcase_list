@@ -14,8 +14,8 @@
 cd /
 ls -l /proc
 cat /proc/interrupts
-# /musl/interrupts-test-1
-# ls -l /proc
+/musl/interrupts-test-1
+ls -l /proc
 exit 0
 
 exit

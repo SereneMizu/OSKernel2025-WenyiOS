@@ -29,6 +29,8 @@ extern crate alloc;
 mod dev;
 mod fs;
 mod mounts;
+mod proc_interrupts;
+mod readonly_ramfs;
 mod root;
 
 pub mod api;
