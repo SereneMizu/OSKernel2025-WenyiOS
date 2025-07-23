@@ -33,7 +33,10 @@ pub fn register_handler(irq_num: usize, handler: crate::irq::IrqHandler) -> bool
 /// necessary, it also acknowledges the interrupt controller after handling.
 pub fn dispatch_irq(irq_num: usize) {
     if irq_num == TIMER_IRQ_NUM {
+        crate::irq_stats::increment_irq_count(TIMER_IRQ_NUM);
         ticlr::clear_timer_interrupt();
+        crate::irq::dispatch_irq_common(irq_num)
+    } else {
+        crate::irq::dispatch_irq_common(irq_num)
     }
-    crate::irq::dispatch_irq_common(irq_num)
 }

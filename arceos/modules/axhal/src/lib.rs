@@ -37,6 +37,9 @@ extern crate log;
 #[macro_use]
 extern crate memory_addr;
 
+#[cfg(feature = "irq")]
+extern crate alloc;
+
 mod platform;
 
 #[macro_use]
@@ -52,6 +55,9 @@ pub mod tls;
 
 #[cfg(feature = "irq")]
 pub mod irq;
+
+#[cfg(feature = "irq")]
+pub mod irq_stats;
 
 #[cfg(feature = "paging")]
 pub mod paging;

@@ -11,14 +11,10 @@
 # ls -lh /musl
 # echo "end ls"
 # exit
-cd /
-ls -l /proc
-cat /proc/interrupts
-/musl/interrupts-test-1
-ls -l /proc
+# cd /
+/musl/interrupts_testcode.sh
+/glibc/interrupts_testcode.sh
 exit 0
-
-exit
 
 # ============ init code for oscomp test ============
 # setup the environment

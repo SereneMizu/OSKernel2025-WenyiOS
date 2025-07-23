@@ -3,7 +3,7 @@ use axfs_vfs::{VfsNodeType, VfsOps, VfsResult};
 
 use crate::fs;
 use crate::proc_interrupts::ProcInterruptsFile;
-use crate::readonly_ramfs::{ReadOnlyDirNode, ReadOnlyRamFileSystem};
+use crate::readonly_ramfs::ReadOnlyRamFileSystem;
 
 #[cfg(feature = "devfs")]
 pub(crate) fn devfs() -> Arc<fs::devfs::DeviceFileSystem> {

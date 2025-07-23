@@ -69,9 +69,15 @@ pub fn dispatch_irq(scause: usize) {
         scause,
         @TIMER => {
             trace!("IRQ: timer");
+            crate::irq_stats::increment_irq_count(TIMER_IRQ_NUM); 
             TIMER_HANDLER();
         },
-        @EXT => crate::irq::dispatch_irq_common(0), // TODO: get IRQ number from PLIC
+        @EXT => {
+            // TODO: Get actual external IRQ number from PLIC
+            // For now, use the scause value without the interrupt bit
+            let ext_irq_num = scause & !INTC_IRQ_BASE;
+            crate::irq::dispatch_irq_common(ext_irq_num);
+        },
     );
 }
 
