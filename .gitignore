@@ -13,3 +13,5 @@ apps/*/build/
 *.img
 kernel-la
 kernel-rv
+
+mnt/

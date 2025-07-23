@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-/busybox mkdir -p /bin
-/busybox cp /busybox /bin/busybox
-busybox cp /busybox /bin/ls
+/musl/busybox mkdir -p /bin
+/musl/busybox cp /musl/busybox /bin/busybox
+/musl/busybox cp /musl/busybox /bin/ls
+/musl/busybox cp /musl/busybox /bin/cat
 # # busybox cp /musl/busybox /bin/find
 # # busybox cp /musl/busybox /bin/sh
 # cd /
@@ -11,15 +12,12 @@ busybox cp /busybox /bin/ls
 # echo "end ls"
 # exit
 cd /
-ls -l /
-/copy-file-range-test-3
-
-ls -l /
+ls -l /proc
+cat /proc/interrupts
+# /musl/interrupts-test-1
+# ls -l /proc
 exit 0
 
-/copy-file-range-test-2
-/copy-file-range-test-3
-/copy-file-range-test-4
 exit
 
 # ============ init code for oscomp test ============
