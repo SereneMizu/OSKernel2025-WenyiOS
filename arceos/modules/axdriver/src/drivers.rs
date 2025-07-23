@@ -130,6 +130,13 @@ cfg_if::cfg_if! {
 }
 
 cfg_if::cfg_if! {
+    if #[cfg(block_dev = "visionfive2-sd")] {
+        use crate::vf2::{VisionFive2SdDevice, VisionFive2SdDriver};
+        register_block_driver!("visionfive2-sd", VisionFive2SdDriver, VisionFive2SdDevice);
+    }
+}
+
+cfg_if::cfg_if! {
     if #[cfg(net_dev = "fxmac")]{
         use axalloc::global_allocator;
         use axhal::mem::PAGE_SIZE_4K;

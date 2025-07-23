@@ -69,5 +69,10 @@ macro_rules! for_each_drivers {
             type $drv_type = crate::drivers::FXmacDriver;
             $code
         }
+        #[cfg(block_dev = "visionfive2-sd")]
+        {
+            type $drv_type = crate::drivers::VisionFive2SdDriver;
+            $code
+        }
     }};
 }

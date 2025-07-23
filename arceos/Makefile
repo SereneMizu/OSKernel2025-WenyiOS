@@ -34,7 +34,7 @@
 # General options
 ARCH ?= x86_64
 PLATFORM ?=
-SMP ?= 1
+SMP ?= 4
 MODE ?= release
 LOG ?= warn
 V ?=

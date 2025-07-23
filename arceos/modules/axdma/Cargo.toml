@@ -5,8 +5,8 @@ version.workspace = true
 authors = ["Zhour Rui <zrufo747@outlook.com>"]
 license.workspace = true
 homepage.workspace = true
-keywords.workspace = true
-categories.workspace = true
+# keywords.workspace = true
+# categories.workspace = true
 repository = "https://github.com/arceos-org/arceos/tree/main/modules/axdma"
 documentation = "https://arceos-org.github.io/arceos/axdma/index.html"
 

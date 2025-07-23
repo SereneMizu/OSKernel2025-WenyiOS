@@ -78,6 +78,9 @@ mod virtio;
 #[cfg(feature = "ixgbe")]
 mod ixgbe;
 
+#[cfg(feature = "visionfive2-sd")]
+mod vf2;
+
 pub mod prelude;
 
 #[allow(unused_imports)]
@@ -119,6 +122,7 @@ impl AllDevices {
 
     /// Probes all supported devices.
     fn probe(&mut self) {
+        debug!("run for_each_drivers!();");
         for_each_drivers!(type Driver, {
             if let Some(dev) = Driver::probe_global() {
                 info!(
@@ -129,8 +133,10 @@ impl AllDevices {
                 self.add_device(dev);
             }
         });
-
+        debug!("run for_each_drivers!(); done");
+        debug!("run self.probe_bus_devices();");
         self.probe_bus_devices();
+        debug!("run self.probe_bus_devices(); done");
     }
 
     /// Adds one device into the corresponding container, according to its device category.
@@ -151,9 +157,11 @@ impl AllDevices {
 pub fn init_drivers() -> AllDevices {
     info!("Initialize device drivers...");
     info!("  device model: {}", AllDevices::device_model());
-
+    debug!("run AllDevices::default();");
     let mut all_devs = AllDevices::default();
+    debug!("run all_devs.probe();");
     all_devs.probe();
+    debug!("run all_devs.probe(); done");
 
     #[cfg(feature = "net")]
     {

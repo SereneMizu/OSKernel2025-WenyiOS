@@ -4,6 +4,8 @@ axfeat = { path = "%AX_ROOT%/api/axfeat" }
 axconfig = { path = "%AX_ROOT%/modules/axconfig" }
 axfs = { path = "%AX_ROOT%/modules/axfs" }
 axhal = { path = "%AX_ROOT%/modules/axhal" }
+axdriver = { path = "%AX_ROOT%/modules/axdriver" }
+axdma = { path = "%AX_ROOT%/modules/axdma" }
 axlog = { path = "%AX_ROOT%/modules/axlog" }
 axmm = { path = "%AX_ROOT%/modules/axmm" }
 axnet = { path = "%AX_ROOT%/modules/axnet" }
@@ -12,8 +14,6 @@ axruntime = { path = "%AX_ROOT%/modules/axruntime" }
 axsync = { path = "%AX_ROOT%/modules/axsync" }
 axtask = { path = "%AX_ROOT%/modules/axtask" }
 axalloc = { path = "%AX_ROOT%/modules/axalloc" }
-
-
 [source.crates-io]
 replace-with = "vendored-sources"
 
@@ -63,8 +63,8 @@ git = "https://github.com/jasonwhite/syscalls.git"
 rev = "92624de"
 replace-with = "vendored-sources"
 
-[source."git+https://github.com/oscomp/arceos.git"]
-git = "https://github.com/oscomp/arceos.git"
+[source."git+https://github.com/os-module/visionfive2-sd.git"]
+git = "https://github.com/os-module/visionfive2-sd.git"
 replace-with = "vendored-sources"
 
 [source."git+https://github.com/rafalh/rust-fatfs?rev=85f06e0"]

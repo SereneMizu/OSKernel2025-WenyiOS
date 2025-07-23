@@ -146,9 +146,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "axdma"
+version = "0.1.0"
+dependencies = [
+ "allocator",
+ "axalloc",
+ "axconfig",
+ "axerrno",
+ "axhal",
+ "axmm",
+ "kspin",
+ "log",
+ "memory_addr",
+]
+
+[[package]]
 name = "axdriver"
 version = "0.1.0"
-source = "git+https://github.com/oscomp/arceos.git#f29b2482962f77e62d1c4f497cb7367ebc0e6da4"
 dependencies = [
  "axalloc",
  "axconfig",
@@ -161,6 +175,7 @@ dependencies = [
  "cfg-if",
  "crate_interface",
  "log",
+ "visionfive2-sd",
 ]
 
 [[package]]
@@ -498,6 +513,17 @@ name = "bit_field"
 version = "0.10.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "dc827186963e592360843fb5ba4b973e145841266c1357f7180c43526f2e5b61"
+
+[[package]]
+name = "bitfield-struct"
+version = "0.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "de05f8756f1c68937349406d4632ae96ae35901019b5e59c508d9c38c64715fb"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.100",
+]
 
 [[package]]
 name = "bitflags"
@@ -1130,6 +1156,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "preprint"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "067d7939a17011d73ee0f868eb26b569680437d379583e5f97c18ca570b4a32f"
+
+[[package]]
 name = "prettyplease"
 version = "0.2.32"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1348,6 +1380,8 @@ checksum = "a8f112729512f8e442d81f95a8a7ddf2b7c6b8a1a6f509a95864142b30cab2d3"
 name = "starry"
 version = "0.1.0"
 dependencies = [
+ "axdma",
+ "axdriver",
  "axerrno",
  "axfeat",
  "axfs",
@@ -1587,6 +1621,16 @@ dependencies = [
  "bitflags 2.9.0",
  "log",
  "zerocopy",
+]
+
+[[package]]
+name = "visionfive2-sd"
+version = "0.1.0"
+source = "git+https://github.com/os-module/visionfive2-sd.git#af751394eb81d2064786135656df3a6c0dd74485"
+dependencies = [
+ "bitfield-struct",
+ "log",
+ "preprint",
 ]
 
 [[package]]

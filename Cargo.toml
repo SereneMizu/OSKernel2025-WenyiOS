@@ -22,13 +22,18 @@ axfeat = { git = "https://github.com/oscomp/arceos.git", features = [
     "multitask",
     "net",
     "smp",
+    "driver-visionfive2-sd",
+    "bus-mmio"
 ] }
 
-axalloc = { git = "https://github.com/oscomp/arceos.git", features = ["page-alloc-4g"] }
+axalloc = { git = "https://github.com/oscomp/arceos.git", features = [
+    "page-alloc-4g",
+] }
 axconfig = { git = "https://github.com/oscomp/arceos.git" }
 axfs = { git = "https://github.com/oscomp/arceos.git" }
 axhal = { git = "https://github.com/oscomp/arceos.git", features = ["uspace"] }
 axlog = { git = "https://github.com/oscomp/arceos.git" }
+axdma = { git = "https://github.com/oscomp/arceos.git" }
 axmm = { git = "https://github.com/oscomp/arceos.git" }
 axnet = { git = "https://github.com/oscomp/arceos.git" }
 axns = { git = "https://github.com/oscomp/arceos.git", features = [
@@ -59,6 +64,7 @@ spin = "0.9"
 
 starry-core = { path = "./core" }
 starry-api = { path = "./api" }
+visionfive2-sd = { git = "https://github.com/os-module/visionfive2-sd.git" }
 
 [package]
 name = "starry"
@@ -80,7 +86,8 @@ axlog.workspace = true
 axruntime.workspace = true
 axsync.workspace = true
 axtask.workspace = true
-
+axdriver.workspace = true
+axdma.workspace = true
 axprocess.workspace = true
 axsignal.workspace = true
 
