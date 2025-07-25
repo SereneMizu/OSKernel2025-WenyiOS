@@ -131,8 +131,15 @@ cfg_if::cfg_if! {
 
 cfg_if::cfg_if! {
     if #[cfg(block_dev = "visionfive2-sd")] {
-        use crate::vf2::{VisionFive2SdDevice, VisionFive2SdDriver};
-        register_block_driver!("visionfive2-sd", VisionFive2SdDriver, VisionFive2SdDevice);
+        use crate::vf2::VisionFive2SdDriver;
+        register_block_driver!(VisionFive2SdDriver, crate::vf2::VisionFive2SdDriver);
+
+        impl DriverProbe for VisionFive2SdDriver {
+            fn probe_global() -> Option<AxDeviceEnum> {
+                debug!("Probing visionfive2-sd...");
+                VisionFive2SdDriver::try_new().ok().map(AxDeviceEnum::from_block)
+            }
+        }
     }
 }
 

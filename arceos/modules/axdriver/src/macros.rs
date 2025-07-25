@@ -36,42 +36,50 @@ macro_rules! for_each_drivers {
 
         #[cfg(net_dev = "virtio-net")]
         {
+            debug!("Probing virtio-net driver...");
             type $drv_type = <virtio::VirtIoNet as VirtIoDevMeta>::Driver;
             $code
         }
         #[cfg(block_dev = "virtio-blk")]
         {
+            debug!("Probing virtio-blk driver...");
             type $drv_type = <virtio::VirtIoBlk as VirtIoDevMeta>::Driver;
             $code
         }
         #[cfg(display_dev = "virtio-gpu")]
         {
+            debug!("Probing virtio-gpu driver...");
             type $drv_type = <virtio::VirtIoGpu as VirtIoDevMeta>::Driver;
             $code
         }
         #[cfg(block_dev = "ramdisk")]
         {
+            debug!("Probing ramdisk driver...");
             type $drv_type = crate::drivers::RamDiskDriver;
             $code
         }
         #[cfg(block_dev = "bcm2835-sdhci")]
         {
+            debug!("Probing bcm2835-sdhci driver...");
             type $drv_type = crate::drivers::BcmSdhciDriver;
             $code
         }
         #[cfg(net_dev = "ixgbe")]
         {
+            debug!("Probing ixgbe driver...");
             type $drv_type = crate::drivers::IxgbeDriver;
             $code
         }
         #[cfg(net_dev = "fxmac")]
         {
+            debug!("Probing fxmac driver...");
             type $drv_type = crate::drivers::FXmacDriver;
             $code
         }
         #[cfg(block_dev = "visionfive2-sd")]
         {
-            type $drv_type = crate::drivers::VisionFive2SdDriver;
+            debug!("Probing visionfive2-sd driver...");
+            type $drv_type = crate::vf2::VisionFive2SdDriver;
             $code
         }
     }};

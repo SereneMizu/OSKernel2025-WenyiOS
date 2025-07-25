@@ -1,5 +1,6 @@
 const NET_DEV_FEATURES: &[&str] = &["fxmac", "ixgbe", "virtio-net"];
-const BLOCK_DEV_FEATURES: &[&str] = &["ramdisk", "bcm2835-sdhci", "virtio-blk", "visionfive2-sd"];
+// 有第一个可用的，后面就没用了
+const BLOCK_DEV_FEATURES: &[&str] = &["ramdisk", "bcm2835-sdhci", "visionfive2-sd"];
 const DISPLAY_DEV_FEATURES: &[&str] = &["virtio-gpu"];
 
 fn make_cfg_values(str_list: &[&str]) -> String {
@@ -55,7 +56,7 @@ fn main() {
             enable_cfg(&format!("{dev_kind}_dev"), "dummy");
         }
     }
-
+    println!("cargo::rustc-check-cfg=cfg(block_dev, values(\"virtio-blk\"))");
     println!(
         "cargo::rustc-check-cfg=cfg(bus, values({}))",
         make_cfg_values(&["pci", "mmio"])

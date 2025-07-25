@@ -1,109 +1,103 @@
-//! VisionFive2 SD Card Driver Module
-//!
-//! This module provides integration for the VisionFive2 SD card driver
-//! with the ArceOS driver framework.
-//!
-//! ## Usage
-//!
-//! This driver is automatically registered when the `visionfive2-sd` feature is enabled.
-//! The driver will be probed during system initialization and made available as a
-//! block device if the hardware is detected.
-
-use crate::AxDeviceEnum;
-use crate::drivers::DriverProbe;
-use axdriver_base::{BaseDriverOps, DevError, DevResult, DeviceType};
+use axconfig::devices::TIMER_FREQUENCY;
+use axdriver_base::{BaseDriverOps, DevResult, DeviceType};
 use axdriver_block::BlockDriverOps;
-use axhal::time::busy_wait;
-use cfg_if::cfg_if;
+use axhal::mem::{PhysAddr, phys_to_virt};
+use axhal::time::{busy_wait, current_ticks};
 use visionfive2_sd::{SDIo, SleepOps, Vf2SdDriver as InnerDriver};
 
-cfg_if! {
-    if #[cfg(block_dev = "visionfive2-sd")] {
-        pub struct VisionFive2SdDevice {
-            inner: InnerDriver<SdIoImpl, SleepOpsImpl>,
-        }
-        pub struct VisionFive2SdDriver;
+pub struct VisionFive2SdDriver(InnerDriver<SdIoImpl, SleepOpsImpl>);
 
-        struct SdIoImpl;
-        const SDIO_BASE: usize = 0x16020000;
-        impl SDIo for SdIoImpl {
-            fn read_data_at(&self, offset: usize) -> u64 {
-                let addr = (SDIO_BASE + offset) as *mut u64;
-                unsafe { addr.read_volatile() }
-            }
-            fn read_reg_at(&self, offset: usize) -> u32 {
-                let addr = (SDIO_BASE + offset) as *mut u32;
-                unsafe { addr.read_volatile() }
-            }
-            fn write_data_at(&mut self, offset: usize, val: u64) {
-                let addr = (SDIO_BASE + offset) as *mut u64;
-                unsafe { addr.write_volatile(val) }
-            }
-            fn write_reg_at(&mut self, offset: usize, val: u32) {
-                let addr = (SDIO_BASE + offset) as *mut u32;
-                unsafe { addr.write_volatile(val) }
-            }
-        }
+struct SdIoImpl;
 
-        struct SleepOpsImpl;
+// const SDIO_BASE: usize = phys_to_virt(PhysAddr::from_usize(0x16020000)).as_usize();
 
-        impl SleepOps for SleepOpsImpl {
-            fn sleep_ms(ms: usize) {
-                busy_wait(core::time::Duration::from_millis(ms as u64));
-            }
-            fn sleep_ms_until(ms: usize, mut f: impl FnMut() -> bool) {
-                let start = axhal::time::current_time_nanos();
-                while (axhal::time::current_time_nanos() - start) < (ms as u128 * 1_000_000) {
-                    if f() {
-                        return;
-                    }
-                    core::hint::spin_loop();
-                }
-            }
-        }
+const SDIO_BASE: usize = 0x16020000 + 0xffff_ffc0_0000_0000;
 
-        impl VisionFive2SdDevice {
-            pub fn try_new() -> DevResult<Self> {
-                let mut inner = InnerDriver::new(SdIoImpl, SleepOpsImpl);
-                if inner.init() {
-                    Ok(Self { inner })
-                } else {
-                    Err(DevError::NotExists)
-                }
-            }
-        }
+impl SDIo for SdIoImpl {
+    fn read_data_at(&self, offset: usize) -> u64 {
+        debug!("run SDIo::read_data_at");
+        let addr = (SDIO_BASE + offset) as *mut u64;
+        unsafe { addr.read_volatile() }
+    }
+    fn read_reg_at(&self, offset: usize) -> u32 {
+        debug!("run SDIo::read_reg_at");
+        let addr = (SDIO_BASE + offset) as *mut u32;
+        unsafe { addr.read_volatile() }
+    }
+    fn write_data_at(&mut self, offset: usize, val: u64) {
+        debug!("run SDIo::write_data_at");
+        let addr = (SDIO_BASE + offset) as *mut u64;
+        unsafe { addr.write_volatile(val) }
+    }
+    fn write_reg_at(&mut self, offset: usize, val: u32) {
+        debug!("run SDIo::write_reg_at");
+        let addr = (SDIO_BASE + offset) as *mut u32;
+        unsafe { addr.write_volatile(val) }
+    }
+}
 
-        impl BaseDriverOps for VisionFive2SdDevice {
-            fn device_type(&self) -> DeviceType {
-                DeviceType::Block
-            }
-            fn device_name(&self) -> &str {
-                "visionfive2-sd"
-            }
-        }
+struct SleepOpsImpl;
 
-        impl BlockDriverOps for VisionFive2SdDevice {
-            fn num_blocks(&self) -> u64 {
-                self.inner.get_capacity() as u64
+impl SleepOps for SleepOpsImpl {
+    fn sleep_ms(ms: usize) {
+        debug!("run SleepOps::sleep_ms");
+        busy_wait(core::time::Duration::from_millis(ms as u64));
+    }
+    fn sleep_ms_until(ms: usize, mut f: impl FnMut() -> bool) {
+        debug!("run SleepOps::sleep_ms_until");
+        let start = current_ticks();
+        while (current_ticks() - start) < (ms as u64 * TIMER_FREQUENCY as u64 / 1000) {
+            if f() {
+                return;
             }
-            fn block_size(&self) -> usize {
-                512
-            }
-            fn read_block(&mut self, block_id: u64, buf: &mut [u8]) -> DevResult {
-                self.inner.read_block(block_id as usize, buf).then_some(()).ok_or(DevError::Io)
-            }
-            fn write_block(&mut self, block_id: u64, buf: &[u8]) -> DevResult {
-                self.inner.write_block(block_id as usize, buf).then_some(()).ok_or(DevError::Io)
-            }
-            fn flush(&mut self) -> DevResult {
-                Ok(())
-            }
+            core::hint::spin_loop();
         }
-        impl DriverProbe for VisionFive2SdDriver {
-            fn probe_global() -> Option<AxDeviceEnum> {
-                debug!("Probing visionfive2-sd...");
-                VisionFive2SdDevice::try_new().ok().map(AxDeviceEnum::from_block)
-            }
-        }
+    }
+}
+
+impl VisionFive2SdDriver {
+    /// Initialize the driver, returns `Ok` if successful.
+    pub fn try_new() -> DevResult<Self> {
+        debug!("run VisionFive2SdDriver::try_new");
+        let mut inner = InnerDriver::<_, SleepOpsImpl>::new(SdIoImpl);
+        inner.init();
+        Ok(Self(inner))
+    }
+}
+
+impl BaseDriverOps for VisionFive2SdDriver {
+    fn device_type(&self) -> DeviceType {
+        debug!("run BaseDriverOps::device_type");
+        DeviceType::Block
+    }
+    fn device_name(&self) -> &str {
+        debug!("run BaseDriverOps::device_name");
+        "visionfive2-sd"
+    }
+}
+
+impl BlockDriverOps for VisionFive2SdDriver {
+    fn num_blocks(&self) -> u64 {
+        debug!("run BlockDriverOps::num_blocks");
+        // 32GB
+        32 * 1024 * 1024 * 1024 / 512
+    }
+    fn block_size(&self) -> usize {
+        debug!("run BlockDriverOps::block_size");
+        512
+    }
+    fn read_block(&mut self, block_id: u64, buf: &mut [u8]) -> DevResult {
+        debug!("run BlockDriverOps::read_block");
+        self.0.read_block(block_id as usize, buf);
+        Ok(())
+    }
+    fn write_block(&mut self, block_id: u64, buf: &[u8]) -> DevResult {
+        debug!("run BlockDriverOps::write_block");
+        self.0.write_block(block_id as usize, buf);
+        Ok(())
+    }
+    fn flush(&mut self) -> DevResult {
+        debug!("run BlockDriverOps::flush");
+        Ok(())
     }
 }

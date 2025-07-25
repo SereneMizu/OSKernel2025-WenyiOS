@@ -85,14 +85,14 @@ pub mod prelude;
 
 #[allow(unused_imports)]
 use self::prelude::*;
-pub use self::structs::{AxDeviceContainer, AxDeviceEnum};
-
 #[cfg(feature = "block")]
 pub use self::structs::AxBlockDevice;
 #[cfg(feature = "display")]
 pub use self::structs::AxDisplayDevice;
 #[cfg(feature = "net")]
 pub use self::structs::AxNetDevice;
+pub use self::structs::{AxDeviceContainer, AxDeviceEnum};
+
 
 /// A structure that contains all device drivers, organized by their category.
 #[derive(Default)]
@@ -135,7 +135,7 @@ impl AllDevices {
         });
         debug!("run for_each_drivers!(); done");
         debug!("run self.probe_bus_devices();");
-        self.probe_bus_devices();
+        // self.probe_bus_devices();
         debug!("run self.probe_bus_devices(); done");
     }
 

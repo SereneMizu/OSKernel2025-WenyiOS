@@ -1,1 +1,15 @@
-{"files":{".github/workflows/ci.yml":"aa31b22c527b43b5415990f541799d44f02a1a438f2b1452d4271b232c5b50a1","Cargo.lock":"4ae4fab34a516ef2cfd218ae6f6587b809e00a5d822d9f27c5de3cb6a343df8f","Cargo.toml":"3173ffbaeb06a0c86e1bea1ff5cae9774dba386b9f4f39b66603f97cb55762ff","LICENSE":"3d8d7a30970c80d31440e6d7a60e8ef2f570532ea59c24fddcf4953e8f5fbfe5","README.md":"a80248ea49a2632597f7e1b73a377e3316e4632cc536c947adc8bcd1cf771795","VF2-sd卡手册.pdf":"6dd0ae93456291c5174425f85bb59a345110756112a926c0dcdfe09b126175fc","example/Makefile":"7bc136d8f71ec87ed3462bf0bb0dbc2c263b8e0d65c5f3936ea45ce7a46c06b3","src/cmd.rs":"921abc5c8b19b3c4c028584f96b327c03b2e9c5cd107c435aa7ed1c512ac6cb4","src/lib.rs":"5ecba1066e321ce067ed8255c46a21a2cd4ce20353b96ffab1385f2e19f9c5e4","src/register.rs":"4e78c050c8c1e471e8f60c1bb364c02b2c24ec2f0da21089c06e10fe7cf653d5","src/utils.rs":"385cfa29df440cd42b2d248c1cddd20f26480ebd57648b5dd7c1196852d9286a"},"package":null}
+{
+    "files": {
+        ".github/workflows/ci.yml": "aa31b22c527b43b5415990f541799d44f02a1a438f2b1452d4271b232c5b50a1",
+        "Cargo.lock": "4ae4fab34a516ef2cfd218ae6f6587b809e00a5d822d9f27c5de3cb6a343df8f",
+        "Cargo.toml": "3173ffbaeb06a0c86e1bea1ff5cae9774dba386b9f4f39b66603f97cb55762ff",
+        "LICENSE": "3d8d7a30970c80d31440e6d7a60e8ef2f570532ea59c24fddcf4953e8f5fbfe5",
+        "README.md": "a80248ea49a2632597f7e1b73a377e3316e4632cc536c947adc8bcd1cf771795",
+        "VF2-sd卡手册.pdf": "6dd0ae93456291c5174425f85bb59a345110756112a926c0dcdfe09b126175fc",
+        "example/Makefile": "7bc136d8f71ec87ed3462bf0bb0dbc2c263b8e0d65c5f3936ea45ce7a46c06b3",
+        "src/cmd.rs": "921abc5c8b19b3c4c028584f96b327c03b2e9c5cd107c435aa7ed1c512ac6cb4",
+        "src/lib.rs": "5ecba1066e321ce067ed8255c46a21a2cd4ce20353b96ffab1385f2e19f9c5e4",
+        "src/utils.rs": "385cfa29df440cd42b2d248c1cddd20f26480ebd57648b5dd7c1196852d9286a"
+    },
+    "package": null
+}
