@@ -1007,7 +1007,6 @@ dependencies = [
 [[package]]
 name = "lwext4_rust"
 version = "0.2.0"
-source = "git+https://github.com/battieststone4/lwext4_rust.git#08f13f10b635fa8d03474ae0f2b88b3d0f06b617"
 dependencies = [
  "bindgen",
  "log",
@@ -1626,7 +1625,6 @@ dependencies = [
 [[package]]
 name = "visionfive2-sd"
 version = "0.1.0"
-source = "git+https://github.com/os-module/visionfive2-sd.git#af751394eb81d2064786135656df3a6c0dd74485"
 dependencies = [
  "bitfield-struct",
  "log",

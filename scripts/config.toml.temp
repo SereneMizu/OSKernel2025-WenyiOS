@@ -14,6 +14,14 @@ axruntime = { path = "%AX_ROOT%/modules/axruntime" }
 axsync = { path = "%AX_ROOT%/modules/axsync" }
 axtask = { path = "%AX_ROOT%/modules/axtask" }
 axalloc = { path = "%AX_ROOT%/modules/axalloc" }
+
+[patch."https://github.com/battieststone4/lwext4_rust.git"]
+lwext4_rust = { path = "%AX_ROOT%/modules/lwext4_rust" }
+
+[patch."https://github.com/os-module/visionfive2-sd.git"]
+visionfive2-sd = { path = "%AX_ROOT%/modules/visionfive2-sd" }
+
+
 [source.crates-io]
 replace-with = "vendored-sources"
 
@@ -54,17 +62,9 @@ git = "https://github.com/arceos-org/scheduler.git"
 tag = "v0.1.0"
 replace-with = "vendored-sources"
 
-[source."git+https://github.com/battieststone4/lwext4_rust.git"]
-git = "https://github.com/battieststone4/lwext4_rust.git"
-replace-with = "vendored-sources"
-
 [source."git+https://github.com/jasonwhite/syscalls.git?rev=92624de"]
 git = "https://github.com/jasonwhite/syscalls.git"
 rev = "92624de"
-replace-with = "vendored-sources"
-
-[source."git+https://github.com/os-module/visionfive2-sd.git"]
-git = "https://github.com/os-module/visionfive2-sd.git"
 replace-with = "vendored-sources"
 
 [source."git+https://github.com/rafalh/rust-fatfs?rev=85f06e0"]
