@@ -1,5 +1,6 @@
 const NET_DEV_FEATURES: &[&str] = &["fxmac", "ixgbe", "virtio-net"];
 // 有第一个可用的，后面就没用了
+// const BLOCK_DEV_FEATURES: &[&str] = &["ramdisk", "bcm2835-sdhci", "virtio-blk"];
 const BLOCK_DEV_FEATURES: &[&str] = &["ramdisk", "bcm2835-sdhci", "visionfive2-sd"];
 const DISPLAY_DEV_FEATURES: &[&str] = &["virtio-gpu"];
 

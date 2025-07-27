@@ -172,6 +172,7 @@ dependencies = [
  "axdriver_pci",
  "axdriver_virtio",
  "axhal",
+ "axsync",
  "cfg-if",
  "crate_interface",
  "log",

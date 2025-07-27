@@ -47,5 +47,6 @@ axalloc = { workspace = true, optional = true }
 axhal = { workspace = true, optional = true }
 axconfig = { workspace = true, optional = true }
 axdma = { workspace = true, optional = true }
+axsync.workspace = true
 visionfive2-sd = { git = "https://github.com/os-module/visionfive2-sd.git", optional = true }
 

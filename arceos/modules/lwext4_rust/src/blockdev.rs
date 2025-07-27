@@ -7,7 +7,7 @@ use core::slice::{from_raw_parts, from_raw_parts_mut};
 use core::str;
 
 /// Device block size.
-const EXT4_DEV_BSIZE: u32 = 512;
+const EXT4_DEV_BSIZE: u32 = 4096;
 
 pub trait KernelDevOp {
     //type DevType: ForeignOwnable + Sized + Send + Sync = ();
@@ -32,6 +32,7 @@ pub struct Ext4BlockWrapper<K: KernelDevOp> {
 
 impl<K: KernelDevOp> Ext4BlockWrapper<K> {
     pub fn new(block_dev: K::DevType) -> Result<Self, i32> {
+        // debug!("run Ext4BlockWrapper::new");
         // note this ownership
         let devt_user = Box::into_raw(Box::new(block_dev)) as *mut c_void;
         //let devt_user = devt.as_mut() as *mut _ as *mut c_void;
@@ -72,7 +73,7 @@ impl<K: KernelDevOp> Ext4BlockWrapper<K> {
 
         let c_name = CString::new("ext4_fs").expect("CString::new ext4_fs failed");
         let c_name = c_name.as_bytes_with_nul(); // + '\0'
-                                                 //let c_mountpoint = CString::new("/mp/").unwrap();
+        //let c_mountpoint = CString::new("/mp/").unwrap();
         let c_mountpoint = CString::new("/").unwrap();
         let c_mountpoint = c_mountpoint.as_bytes_with_nul();
 
@@ -95,12 +96,13 @@ impl<K: KernelDevOp> Ext4BlockWrapper<K> {
         // ext4_blockdev into static instance
         // lwext4_mount
         // let c_mountpoint = c_mountpoint as *const _ as *const c_char;
+        // debug!("run lwext4_mount");
         unsafe {
             ext4bd
                 .lwext4_mount()
                 .expect("Failed to mount the ext4 file system, perhaps the disk is not an EXT4 file system.");
         }
-
+        // debug!("run lwext4_mount end");
         ext4bd.lwext4_dir_ls();
         ext4bd.print_lwext4_mp_stats();
         ext4bd.print_lwext4_block_stats();
@@ -219,22 +221,27 @@ impl<K: KernelDevOp> Ext4BlockWrapper<K> {
         let c_name = &self.name as *const _ as *const c_char;
         let c_mountpoint = &self.mount_point as *const _ as *const c_char;
 
+        // debug!("run ext4_device_register");
         let r = ext4_device_register(self.value.as_mut(), c_name);
         if r != EOK as i32 {
             error!("ext4_device_register: rc = {:?}\n", r);
             return Err(r);
         }
+        // debug!("run ext4_device_register end");
+        // debug!("run ext4_mount");
         let r = ext4_mount(c_name, c_mountpoint, false);
         if r != EOK as i32 {
             error!("ext4_mount: rc = {:?}\n", r);
             return Err(r);
         }
+        // debug!("run ext4_mount end");
+        // debug!("run ext4_recover");
         let r = ext4_recover(c_mountpoint);
         if (r != EOK as i32) && (r != ENOTSUP as i32) {
             error!("ext4_recover: rc = {:?}\n", r);
             return Err(r);
         }
-
+        // debug!("run ext4_recover end");
         //  ext4_mount("sda1", "/");
         //  ext4_journal_start("/");
         //

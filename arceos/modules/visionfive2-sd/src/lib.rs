@@ -27,6 +27,7 @@ fn wait_ms_util_can_send_cmd<T: SDIo, S: SleepOps>(io: &mut T) -> bool {
         let cmd_reg = CmdReg::from(read_reg(io, CMD_REG));
         !cmd_reg.start_cmd()
     };
+    debug!("run sleep_ms_until when wait_ms_util_can_send_cmd");
     S::sleep_ms_until(1, f);
     f()
 }
@@ -36,6 +37,7 @@ fn wait_ms_util_can_send_data<T: SDIo, S: SleepOps>(io: &mut T) -> bool {
         let status_reg = StatusReg::from(read_reg(io, STATUS_REG));
         !status_reg.data_busy()
     };
+    debug!("run sleep_ms_until when wait_ms_util_can_send_data");
     S::sleep_ms_until(100, f);
     f()
 }
@@ -47,6 +49,7 @@ fn wait_ms_util_response<T: SDIo, S: SleepOps>(io: &mut T) -> bool {
         let raw_int_status = RawInterrupt::from(int);
         raw_int_status.command_done()
     };
+    debug!("run sleep_ms_until when wait_ms_util_response");
     S::sleep_ms_until(1, f);
     f()
 }
@@ -88,6 +91,7 @@ fn send_cmd<T: SDIo, S: SleepOps>(
             DataTransType::Read(buffer) => {
                 trace!("data_expected read....");
                 let mut buf_offset = 0;
+                debug!("run sleep_ms_until when read data on send_cmd");
                 S::sleep_ms_until(250, || {
                     let raw_int_status_reg =
                         RawInterruptStatusReg::from(read_reg(io, RAW_INT_STATUS_REG));
@@ -114,6 +118,7 @@ fn send_cmd<T: SDIo, S: SleepOps>(
             }
             DataTransType::Write(buffer) => {
                 let mut buf_offset = 0;
+                debug!("run sleep_ms_until when write data on send_cmd");
                 S::sleep_ms_until(250, || {
                     let raw_int_status = read_reg(io, RAW_INT_STATUS_REG);
                     let mut raw_int_status = RawInterrupt::from(raw_int_status as u16);
@@ -441,6 +446,7 @@ fn init_sdcard<T: SDIo, S: SleepOps>(io: &mut T) {
 
     // reset card clock to 400Mhz
     reset_clock::<_, S>(io);
+    // debug!("run reset_clock end");
     // reset fifo
     reset_fifo(io);
 
@@ -454,6 +460,7 @@ fn init_sdcard<T: SDIo, S: SleepOps>(io: &mut T) {
     let ctrl = ControlReg::from(read_reg(io, CTRL_REG));
     info!("ctrl: {:#?}", ctrl);
 
+    // debug!("begin go idle state");
     // go idle state
     let cmd0 = CmdReg::from(Cmd::GoIdleState);
     // cmd0.response_expect().set(u1!(0));
@@ -464,6 +471,7 @@ fn init_sdcard<T: SDIo, S: SleepOps>(io: &mut T) {
         CmdArg::new(0),
         DataTransType::None,
     );
+    // debug!("end go idle state");
     pprintln!("card is in idle state");
 
     check_version::<_, S>(io);
@@ -498,6 +506,7 @@ fn init_sdcard<T: SDIo, S: SleepOps>(io: &mut T) {
     write_reg(io, RAW_INT_STATUS_REG, raw_int_status.into());
 
     pprintln!("init sd success");
+    // debug!("init sd success");
 }
 
 #[derive(Debug, Copy, Clone)]
@@ -536,7 +545,7 @@ fn read_block<T: SDIo, S: SleepOps>(io: &mut T, block: usize, buf: &mut [u8]) ->
         DataTransType::Read(buf),
     )
     .unwrap();
-    info!("Current FIFO count: {}", fifo_filled_cnt(io));
+    // info!("Current FIFO count: {}", fifo_filled_cnt(io));
     Ok(buf.len())
 }
 
@@ -553,7 +562,7 @@ fn write_block<T: SDIo, S: SleepOps>(io: &mut T, block: usize, buf: &[u8]) -> Re
         DataTransType::Write(buf),
     )
     .unwrap();
-    info!("Current FIFO count: {}", fifo_filled_cnt(io));
+    // info!("Current FIFO count: {}", fifo_filled_cnt(io));
     Ok(buf.len())
 }
 

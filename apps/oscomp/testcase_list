@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+exit
 /musl/busybox mkdir -p /bin
 /musl/busybox cp /musl/busybox /bin/busybox
 /musl/busybox cp /musl/busybox /bin/ls
