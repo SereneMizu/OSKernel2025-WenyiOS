@@ -22,6 +22,7 @@ pub fn init_display(mut display_devs: AxDeviceContainer<AxDisplayDevice>) {
 
     let dev = display_devs.take_one().expect("No graphics device found!");
     info!("  use graphics device 0: {:?}", dev.device_name());
+    debug!("run MAIN_DISPLAY.init_once(Mutex::new(dev));");
     MAIN_DISPLAY.init_once(Mutex::new(dev));
 }
 

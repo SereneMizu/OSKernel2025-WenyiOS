@@ -47,12 +47,15 @@ pub fn set_enable(scause: usize, _enabled: bool) {
 /// It also enables the IRQ if the registration succeeds. It returns `false` if
 /// the registration failed.
 pub fn register_handler(scause: usize, handler: IrqHandler) -> bool {
+    debug!("enter register_handler");
     with_cause!(
         scause,
         @TIMER => if !TIMER_HANDLER.is_inited() {
+            debug!("run TIMER_HANDLER.init_once(handler);");
             TIMER_HANDLER.init_once(handler);
             true
         } else {
+            debug!("not run TIMER_HANDLER.init_once(handler);");
             false
         },
         @EXT => crate::irq::register_handler_common(scause & !INTC_IRQ_BASE, handler),
@@ -69,7 +72,7 @@ pub fn dispatch_irq(scause: usize) {
         scause,
         @TIMER => {
             trace!("IRQ: timer");
-            crate::irq_stats::increment_irq_count(TIMER_IRQ_NUM); 
+            crate::irq_stats::increment_irq_count(TIMER_IRQ_NUM);
             TIMER_HANDLER();
         },
         @EXT => {

@@ -374,7 +374,9 @@ pub(crate) fn init(_net_dev: AxNetDevice) {
             .push(IpCidr::new(IpAddress::v4(127, 0, 0, 1), 8))
             .unwrap();
     });
+    debug!("run LOOPBACK.init_once(Mutex::new(iface));");
     LOOPBACK.init_once(Mutex::new(iface));
+    debug!("run LOOPBACK_DEV.init_once(Mutex::new(device));");
     LOOPBACK_DEV.init_once(Mutex::new(device));
 
     let ether_addr = EthernetAddress(_net_dev.mac_address().0);
@@ -385,12 +387,15 @@ pub(crate) fn init(_net_dev: AxNetDevice) {
     eth0.setup_ip_addr(ip, IP_PREFIX);
     eth0.setup_gateway(gateway);
 
+    debug!("run ETH0.init_once(eth0);");
     ETH0.init_once(eth0);
 
     info!("created net interface {:?}:", ETH0.name());
     info!("  ether:    {}", ETH0.ethernet_address());
     info!("  ip:       {}/{}", ip, IP_PREFIX);
     info!("  gateway:  {}", gateway);
+    debug!("run SOCKET_SET.init_once(SocketSetWrapper::new());");
     SOCKET_SET.init_once(SocketSetWrapper::new());
+    debug!("run LISTEN_TABLE.init_once(ListenTable::new());");
     LISTEN_TABLE.init_once(ListenTable::new());
 }

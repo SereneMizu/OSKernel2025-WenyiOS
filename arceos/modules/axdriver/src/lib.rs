@@ -133,8 +133,9 @@ impl AllDevices {
             }
         });
         debug!("run for_each_drivers!(); done");
-        if axconfig::PLATFORM == "riscv64-starfive" {
+        if axconfig::PLATFORM == "riscv64-visionfive2" {
             // no bus probe
+            debug!("skip self.probe_bus_devices() for visionfive2");
         } else {
             debug!("run self.probe_bus_devices();");
             self.probe_bus_devices();

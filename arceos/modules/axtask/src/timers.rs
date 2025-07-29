@@ -61,6 +61,7 @@ pub fn check_events() {
 
 pub fn init() {
     TIMER_LIST.with_current(|timer_list| {
+        debug!("run TIMER_LIST.init_once(TimerList::new());");
         timer_list.init_once(TimerList::new());
     });
 }

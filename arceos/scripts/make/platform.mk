@@ -1,9 +1,5 @@
 # Architecture and platform resolving
 
-# Color definitions for output
-GREEN_C := \033[92;1m
-END_C := \033[0m
-
 ifeq ($(PLATFORM),)
   # `PLATFORM` is not specified, use the default platform for each architecture
   ifeq ($(ARCH), x86_64)
@@ -41,7 +37,3 @@ else
   endif
   ARCH := $(_arch)
 endif
-
-# Display platform information
-$(info $(GREEN_C)Platform:$(END_C) $(PLAT_NAME))
-$(info $(GREEN_C)Config:$(END_C) $(PLAT_CONFIG))
