@@ -40,7 +40,7 @@ impl Disk {
     pub fn read_one(&mut self, buf: &mut [u8]) -> DevResult<usize> {
         let read_size = if self.offset == 0 && buf.len() >= BLOCK_SIZE {
             // whole block
-            debug!("run Disk::read_one whole block");
+            trace!("run Disk::read_one whole block");
             let mut data = [0u8; BLOCK_SIZE];
             self.dev.read_block(self.block_id, &mut data)?;
             buf[0..BLOCK_SIZE].copy_from_slice(&data);
@@ -50,7 +50,7 @@ impl Disk {
             BLOCK_SIZE
         } else {
             // partial block
-            debug!("run Disk::read_one partial block");
+            trace!("run Disk::read_one partial block");
             let mut data = [0u8; BLOCK_SIZE];
             let start = self.offset;
             let count = buf.len().min(BLOCK_SIZE - self.offset);

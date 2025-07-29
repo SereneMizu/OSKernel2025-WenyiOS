@@ -27,7 +27,7 @@ fn wait_ms_util_can_send_cmd<T: SDIo, S: SleepOps>(io: &mut T) -> bool {
         let cmd_reg = CmdReg::from(read_reg(io, CMD_REG));
         !cmd_reg.start_cmd()
     };
-    debug!("run sleep_ms_until when wait_ms_util_can_send_cmd");
+    // debug!("run sleep_ms_until when wait_ms_util_can_send_cmd");
     S::sleep_ms_until(1, f);
     f()
 }
@@ -37,7 +37,7 @@ fn wait_ms_util_can_send_data<T: SDIo, S: SleepOps>(io: &mut T) -> bool {
         let status_reg = StatusReg::from(read_reg(io, STATUS_REG));
         !status_reg.data_busy()
     };
-    debug!("run sleep_ms_until when wait_ms_util_can_send_data");
+    // debug!("run sleep_ms_until when wait_ms_util_can_send_data");
     S::sleep_ms_until(100, f);
     f()
 }
@@ -49,7 +49,7 @@ fn wait_ms_util_response<T: SDIo, S: SleepOps>(io: &mut T) -> bool {
         let raw_int_status = RawInterrupt::from(int);
         raw_int_status.command_done()
     };
-    debug!("run sleep_ms_until when wait_ms_util_response");
+    // debug!("run sleep_ms_until when wait_ms_util_response");
     S::sleep_ms_until(1, f);
     f()
 }
@@ -72,33 +72,33 @@ fn send_cmd<T: SDIo, S: SleepOps>(
         let res = wait_ms_util_can_send_data::<_, S>(io);
         assert!(res)
     }
-    info!("send cmd type:{:?}, value:{:#?}", cmd_type, cmd);
+    // info!("send cmd type:{:?}, value:{:#?}", cmd_type, cmd);
     // write arg
     write_reg(io, ARG_REG, arg.into());
     write_reg(io, CMD_REG, cmd.into());
     // Wait for cmd accepted
     let command_accept = wait_ms_util_can_send_cmd::<_, S>(io);
-    info!("command accepted {}", command_accept);
+    // info!("command accepted {}", command_accept);
 
     if cmd.response_expect() {
         let res = wait_ms_util_response::<_, S>(io);
-        debug!("wait_ms_util_response:{:?}", res);
+        trace!("wait_ms_util_response:{:?}", res);
     }
 
     if cmd.data_expected() {
         let mut fifo_addr = FIFO_DATA_REG;
         match data_trans_type {
             DataTransType::Read(buffer) => {
-                trace!("data_expected read....");
+                // trace!("data_expected read....");
                 let mut buf_offset = 0;
-                debug!("run sleep_ms_until when read data on send_cmd");
+                // debug!("run sleep_ms_until when read data on send_cmd");
                 S::sleep_ms_until(250, || {
                     let raw_int_status_reg =
                         RawInterruptStatusReg::from(read_reg(io, RAW_INT_STATUS_REG));
                     let int = raw_int_status_reg.int_status();
                     let mut raw_int_status = RawInterrupt::from(int);
                     if raw_int_status.rxdr() {
-                        debug!("RXDR....");
+                        trace!("RXDR....");
                         while fifo_filled_cnt(io) >= 2 {
                             let data = read_fifo(io, fifo_addr);
                             for i in 0..8 {
@@ -110,7 +110,7 @@ fn send_cmd<T: SDIo, S: SleepOps>(
                     }
                     raw_int_status.dto() || raw_int_status.have_error()
                 });
-                info!(
+                trace!(
                     "buf_offset:{}, receive {} bytes",
                     buf_offset,
                     buf_offset * 8
@@ -118,12 +118,12 @@ fn send_cmd<T: SDIo, S: SleepOps>(
             }
             DataTransType::Write(buffer) => {
                 let mut buf_offset = 0;
-                debug!("run sleep_ms_until when write data on send_cmd");
+                // debug!("run sleep_ms_until when write data on send_cmd");
                 S::sleep_ms_until(250, || {
                     let raw_int_status = read_reg(io, RAW_INT_STATUS_REG);
                     let mut raw_int_status = RawInterrupt::from(raw_int_status as u16);
                     if raw_int_status.txdr() {
-                        debug!("TXDR....");
+                        trace!("TXDR....");
                         // Hard coded FIFO depth
                         while fifo_filled_cnt(io) < 120 && buf_offset < buffer.len() {
                             let mut data: u64 = 0;
@@ -137,13 +137,13 @@ fn send_cmd<T: SDIo, S: SleepOps>(
                     }
                     raw_int_status.dto() || raw_int_status.have_error()
                 });
-                info!("buf_offset:{}, send {} bytes", buf_offset, buf_offset * 8);
+                trace!("buf_offset:{}, send {} bytes", buf_offset, buf_offset * 8);
             }
             _ => {
                 panic!("Not implemented")
             }
         }
-        debug!("Current FIFO count: {}", fifo_filled_cnt(io));
+        trace!("Current FIFO count: {}", fifo_filled_cnt(io));
     }
     // Clear interrupt by writing 1
     let raw_int_status = read_reg(io, RAW_INT_STATUS_REG);

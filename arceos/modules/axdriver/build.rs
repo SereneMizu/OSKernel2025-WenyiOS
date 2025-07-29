@@ -1,7 +1,13 @@
 const NET_DEV_FEATURES: &[&str] = &["fxmac", "ixgbe", "virtio-net"];
 // 有第一个可用的，后面就没用了
 // const BLOCK_DEV_FEATURES: &[&str] = &["ramdisk", "bcm2835-sdhci", "virtio-blk"];
-const BLOCK_DEV_FEATURES: &[&str] = &["ramdisk", "bcm2835-sdhci", "visionfive2-sd"];
+cfg_if::cfg_if! {
+    if #[cfg(block_dev = "visionfive2-sd")] {
+        const BLOCK_DEV_FEATURES: &[&str] = &["ramdisk", "visionfive2-sd"];
+    } else {
+        const BLOCK_DEV_FEATURES: &[&str] = &["ramdisk", "virtio-blk"];
+    }
+}
 const DISPLAY_DEV_FEATURES: &[&str] = &["virtio-gpu"];
 
 fn make_cfg_values(str_list: &[&str]) -> String {

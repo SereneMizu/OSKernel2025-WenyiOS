@@ -42,7 +42,7 @@ struct SleepOpsImpl;
 
 impl SleepOps for SleepOpsImpl {
     fn sleep_ms(ms: usize) {
-        debug!("run SleepOps::sleep_ms({ms})");
+        // debug!("run SleepOps::sleep_ms({ms})");
         busy_wait(Duration::from_millis(ms as u64));
     }
     fn sleep_ms_until(ms: usize, mut f: impl FnMut() -> bool) {
@@ -88,19 +88,19 @@ impl BlockDriverOps for VisionFive2SdDriver {
         512
     }
     fn read_block(&mut self, block_id: u64, buf: &mut [u8]) -> DevResult {
-        debug!("run BlockDriverOps::read_block");
+        // debug!("run BlockDriverOps::read_block");
         self.0.lock().read_block(block_id as usize, buf);
-        debug!("run BlockDriverOps::read_block end");
+        // debug!("run BlockDriverOps::read_block end");
         Ok(())
     }
     fn write_block(&mut self, block_id: u64, buf: &[u8]) -> DevResult {
-        debug!("run BlockDriverOps::write_block");
+        // debug!("run BlockDriverOps::write_block");
         self.0.lock().write_block(block_id as usize, buf);
-        debug!("run BlockDriverOps::write_block end");
+        // debug!("run BlockDriverOps::write_block end");
         Ok(())
     }
     fn flush(&mut self) -> DevResult {
-        debug!("run BlockDriverOps::flush");
+        // debug!("run BlockDriverOps::flush");
         Ok(())
     }
 }

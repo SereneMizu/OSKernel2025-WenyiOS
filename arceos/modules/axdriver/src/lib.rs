@@ -93,7 +93,6 @@ pub use self::structs::AxDisplayDevice;
 pub use self::structs::AxNetDevice;
 pub use self::structs::{AxDeviceContainer, AxDeviceEnum};
 
-
 /// A structure that contains all device drivers, organized by their category.
 #[derive(Default)]
 pub struct AllDevices {
@@ -134,9 +133,13 @@ impl AllDevices {
             }
         });
         debug!("run for_each_drivers!(); done");
-        debug!("run self.probe_bus_devices();");
-        // self.probe_bus_devices();
-        debug!("run self.probe_bus_devices(); done");
+        if axconfig::PLATFORM == "riscv64-starfive" {
+            // no bus probe
+        } else {
+            debug!("run self.probe_bus_devices();");
+            self.probe_bus_devices();
+            debug!("run self.probe_bus_devices(); done");
+        }
     }
 
     /// Adds one device into the corresponding container, according to its device category.

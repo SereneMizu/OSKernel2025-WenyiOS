@@ -50,3 +50,5 @@ axdma = { workspace = true, optional = true }
 axsync.workspace = true
 visionfive2-sd = { git = "https://github.com/os-module/visionfive2-sd.git", optional = true }
 
+[build-dependencies]
+cfg-if = "1.0"
