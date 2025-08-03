@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# echo "np666"
+# exit 0
 /musl/busybox mkdir -p /bin
 /musl/busybox cp /musl/busybox /bin/busybox
 /musl/busybox cp /musl/busybox /bin/ls
@@ -7,7 +9,7 @@
 # # busybox cp /musl/busybox /bin/sh
 cd /
 ls /
-/musl/busybox sleep 1h
+# /musl/busybox sleep 1h
 echo "np666"
 exit 0
 # echo "begin ls"

@@ -41,7 +41,7 @@ include scripts/make/oscomp.mk
 TARGET ?= x86_64-unknown-none
 all:
 	# Build for os competition
-	RUSTUP_TOOLCHAIN=nightly-2025-01-18 $(MAKE) test_build ARCH=riscv64 PLATFORM=riscv64-qemu-virt AX_TESTCASE=oscomp=mmio
+	RUSTUP_TOOLCHAIN=nightly-2025-01-18 $(MAKE) test_build ARCH=riscv64 PLATFORM=riscv64-qemu-virt AX_TESTCASE=oscomp BUS=mmio
 	# If loongarch64-linux-musl-cc is not found, please create a symbolic link to loongarch64-linux-musl-gcc
 	@if [ ! -f /opt/loongarch64-linux-musl-cross/bin/loongarch64-linux-musl-cc ]; then \
 		echo "loongarch64-linux-musl-cc not found, creating symbolic link to loongarch64-linux-musl-gcc"; \
@@ -54,7 +54,7 @@ ifeq ($(filter $(TARGET),$(TARGET_LIST)),)
 $(error TARGET must be one of $(TARGET_LIST))
 endif
 vf2:
-	RUSTUP_TOOLCHAIN=nightly-2025-01-18 $(MAKE) test_build ARCH=riscv64 PLATFORM=riscv64-visionfive2 SMP=4 AX_TESTCASE=oscomp=mmio
+	RUSTUP_TOOLCHAIN=nightly-2025-01-18 $(MAKE) test_build ARCH=riscv64 PLATFORM=riscv64-visionfive2 SMP=4 AX_TESTCASE=oscomp 
 
 
 # export dummy config for clippy
