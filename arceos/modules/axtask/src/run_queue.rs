@@ -630,7 +630,7 @@ pub(crate) fn init() {
     // idle task should be pinned to the current CPU.
     idle_task.set_cpumask(AxCpuMask::one_shot(cpu_id));
     IDLE_TASK.with_current(|i| {
-        debug!("run IDLE_TASK.init_once(idle_task.into_arc());");
+        // debug!("run IDLE_TASK.init_once(idle_task.into_arc());");
         i.init_once(idle_task.into_arc());
     });
 
@@ -640,7 +640,7 @@ pub(crate) fn init() {
     unsafe { CurrentTask::init_current(main_task) }
 
     RUN_QUEUE.with_current(|rq| {
-        debug!("run RUN_QUEUE.init_once(AxRunQueue::new(cpu_id));");
+        // debug!("run RUN_QUEUE.init_once(AxRunQueue::new(cpu_id));");
         rq.init_once(AxRunQueue::new(cpu_id));
     });
     unsafe {
@@ -650,7 +650,7 @@ pub(crate) fn init() {
 
 pub(crate) fn init_secondary() {
     let cpu_id = this_cpu_id();
-
+    debug!("enter init_secondary on cpuid {}", cpu_id);
     // Put the subsequent execution into the `idle` task.
     let idle_task = TaskInner::new_init("idle".into()).into_arc();
     idle_task.set_state(TaskState::Running);
@@ -667,4 +667,5 @@ pub(crate) fn init_secondary() {
     unsafe {
         RUN_QUEUES[cpu_id].write(RUN_QUEUE.current_ref_mut_raw());
     }
+    debug!("exit init_secondary on cpuid {}", cpu_id);
 }

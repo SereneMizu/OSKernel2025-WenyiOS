@@ -189,9 +189,11 @@ pub extern "C" fn rust_main(cpu_id: usize, dtb: usize) -> ! {
     INITED_CPUS.fetch_add(1, Ordering::Relaxed);
 
     while !is_init_ok() {
+        debug!("wait for cpu init ok");
         core::hint::spin_loop();
     }
-
+    
+    debug!("jump to main");
     unsafe { main() };
 
     #[cfg(feature = "multitask")]

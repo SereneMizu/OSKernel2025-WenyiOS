@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
-exit
 /musl/busybox mkdir -p /bin
 /musl/busybox cp /musl/busybox /bin/busybox
 /musl/busybox cp /musl/busybox /bin/ls
 /musl/busybox cp /musl/busybox /bin/cat
 # # busybox cp /musl/busybox /bin/find
 # # busybox cp /musl/busybox /bin/sh
-# cd /
+cd /
+ls /
+/musl/busybox sleep 1h
+echo "np666"
+exit 0
 # echo "begin ls"
 # # find /
 # ls -lh /musl

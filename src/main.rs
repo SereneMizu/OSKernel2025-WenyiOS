@@ -34,7 +34,6 @@ fn main() {
         "PATH=/bin".to_string(),
         "LD_LIBRARY_PATH=/lib:/lib64".to_string(),
     ];
-
     let exit_code = run_user_app(&args, &envs);
     info!("[kernel] Shell exited with code: {:?}", exit_code);
 }

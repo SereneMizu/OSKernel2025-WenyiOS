@@ -11,6 +11,7 @@ use starry_core::{
 };
 
 pub fn run_user_app(args: &[String], envs: &[String]) -> Option<i32> {
+    info!("enter run_user_app");
     let mut uspace = new_user_aspace_empty()
         .and_then(|mut it| {
             copy_from_kernel(&mut it)?;

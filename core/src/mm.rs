@@ -107,6 +107,7 @@ pub fn load_user_app(
     args: &[String],
     envs: &[String],
 ) -> AxResult<(VirtAddr, VirtAddr)> {
+    info!("enter load_user_app");
     if args.is_empty() {
         return Err(AxError::InvalidInput);
     }
