@@ -2,7 +2,7 @@ use crate::cmd::Cmd;
 use crate::utils::GetBit;
 use bitfield_struct::bitfield;
 
-pub const SDIO_BASE: usize = 0x16020000 + 0xffff_ffc0_0000_0000;
+pub const SDIO_BASE: usize = 0x16020000;
 pub const CTRL_REG: usize = SDIO_BASE;
 pub const POWER_REG: usize = SDIO_BASE + 0x04;
 pub const BLK_SIZE_REG: usize = SDIO_BASE + 0x1c;

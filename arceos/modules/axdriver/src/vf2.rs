@@ -13,27 +13,27 @@ struct SdIoImpl;
 
 // const SDIO_BASE: usize = phys_to_virt(PhysAddr::from_usize(0x16020000)).as_usize();
 
-const SDIO_BASE: usize = 0x16020000 + 0xffff_ffc0_0000_0000;
+const SDIO_BASE: usize = 0x16020000;
 
 impl SDIo for SdIoImpl {
     fn read_data_at(&self, offset: usize) -> u64 {
         // debug!("run SDIo::read_data_at");
-        let addr = (SDIO_BASE + offset) as *mut u64;
+        let addr = (phys_to_virt(SDIO_BASE.into()).as_usize() + offset) as *mut u64;
         unsafe { addr.read_volatile() }
     }
     fn read_reg_at(&self, offset: usize) -> u32 {
         // debug!("run SDIo::read_reg_at");
-        let addr = (SDIO_BASE + offset) as *mut u32;
+        let addr = (phys_to_virt(SDIO_BASE.into()).as_usize() + offset) as *mut u32;
         unsafe { addr.read_volatile() }
     }
     fn write_data_at(&mut self, offset: usize, val: u64) {
         // debug!("run SDIo::write_data_at");
-        let addr = (SDIO_BASE + offset) as *mut u64;
+        let addr = (phys_to_virt(SDIO_BASE.into()).as_usize() + offset) as *mut u64;
         unsafe { addr.write_volatile(val) }
     }
     fn write_reg_at(&mut self, offset: usize, val: u32) {
         // debug!("run SDIo::write_reg_at");
-        let addr = (SDIO_BASE + offset) as *mut u32;
+        let addr = (phys_to_virt(SDIO_BASE.into()).as_usize() + offset) as *mut u32;
         unsafe { addr.write_volatile(val) }
     }
 }

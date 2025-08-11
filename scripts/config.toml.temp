@@ -16,10 +16,10 @@ axtask = { path = "%AX_ROOT%/modules/axtask" }
 axalloc = { path = "%AX_ROOT%/modules/axalloc" }
 
 [patch."https://github.com/battieststone4/lwext4_rust.git"]
-lwext4_rust = { path = "%AX_ROOT%/modules/lwext4_rust" }
+lwext4_rust = { path = "%AX_ROOT%/../crates/lwext4_rust" }
 
 [patch."https://github.com/os-module/visionfive2-sd.git"]
-visionfive2-sd = { path = "%AX_ROOT%/modules/visionfive2-sd" }
+visionfive2-sd = { path = "%AX_ROOT%/../crates/visionfive2-sd" }
 
 
 [source.crates-io]

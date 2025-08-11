@@ -35,69 +35,67 @@ kernel-aspace-size = "0x0000_003f_ffff_f000" # uint
 [devices]
 # MMIO regions with format (`base_paddr`, `size`).
 mmio-regions = [
-#     [
-#         0x0010_1000,
-#         0x1000,
-#     ], # RTC
-#     [
-#         0x0c00_0000,
-#         0x21_0000,
-#     ], # PLIC
-#     [
-#         0x1000_0000,
-#         0x1000,
-#     ], # UART
-#     [
-#         0x1000_1000,
-#         0x8000,
-#     ], # VirtIO
-#     [
-#         0x3000_0000,
-#         0x1000_0000,
-#     ], # PCI config space
-#     [
-#         0x4000_0000,
-#         0x4000_0000,
-#     ], # PCI memory ranges (ranges 1: 32-bit MMIO space)
-    [
-        0x1602_0000,
-        0x1_0000,
-    ], # sdio1
+    #     [
+    #         0x0010_1000,
+    #         0x1000,
+    #     ], # RTC
+    #     [
+    #         0x0c00_0000,
+    #         0x21_0000,
+    #     ], # PLIC
+    #     [
+    #         0x1000_0000,
+    #         0x1000,
+    #     ], # UART
+    #     [
+    #         0x1000_1000,
+    #         0x8000,
+    #     ], # VirtIO
+    #     [
+    #         0x3000_0000,
+    #         0x1000_0000,
+    #     ], # PCI config space
+    #     [
+    #         0x4000_0000,
+    #         0x4000_0000,
+    #     ], # PCI memory ranges (ranges 1: 32-bit MMIO space)
+    [0x1602_0000, 0x1_0000], # sdio1
+    [0x17040000, 0x10000],
 ] # [(uint, uint)]
 # # VirtIO MMIO regions with format (`base_paddr`, `size`).
 virtio-mmio-regions = [
-#     [
-#         0x1000_1000,
-#         0x1000,
-#     ],
-#     [
-#         0x1000_2000,
-#         0x1000,
-#     ],
-#     [
-#         0x1000_3000,
-#         0x1000,
-#     ],
-#     [
-#         0x1000_4000,
-#         0x1000,
-#     ],
-#     [
-#         0x1000_5000,
-#         0x1000,
-#     ],
-#     [
-#         0x1000_6000,
-#         0x1000,
-#     ],
-#     [
-#         0x1000_7000,
-#         0x1000,
-#     ],
-#     [
-#         0x1000_8000,
-#         0x1000,
-#     ],
+    #     [
+    #         0x1000_1000,
+    #         0x1000,
+    #     ],
+    #     [
+    #         0x1000_2000,
+    #         0x1000,
+    #     ],
+    #     [
+    #         0x1000_3000,
+    #         0x1000,
+    #     ],
+    #     [
+    #         0x1000_4000,
+    #         0x1000,
+    #     ],
+    #     [
+    #         0x1000_5000,
+    #         0x1000,
+    #     ],
+    #     [
+    #         0x1000_6000,
+    #         0x1000,
+    #     ],
+    #     [
+    #         0x1000_7000,
+    #         0x1000,
+    #     ],
+    #     [
+    #         0x1000_8000,
+    #         0x1000,
+    #     ],
 ] # [(uint, uint)]
 # # Base physical address of the PCIe ECAM space.
 # pci-ecam-base = 0x3000_0000 # uint
@@ -120,4 +118,4 @@ timer-frequency = 4_000_000  # uint
 #     compatible = "google,goldfish-rtc";
 # };
 # RTC (goldfish) Address
-rtc-paddr = 0x10_1000 # uint
+rtc-paddr = 0x17040000 # uint
