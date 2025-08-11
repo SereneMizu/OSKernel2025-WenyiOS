@@ -1,7 +1,7 @@
 use alloc::collections::BTreeMap;
 use alloc::string::String;
 use alloc::sync::{Arc, Weak};
-
+use alloc::vec::Vec;
 use axerrno::AxError;
 use axfs_vfs::{VfsDirEntry, VfsNodeAttr, VfsNodeOps, VfsNodeRef, VfsNodeType, VfsOps};
 use axfs_vfs::{VfsError, VfsResult};
@@ -69,24 +69,24 @@ impl ReadOnlyDirNode {
     }
 
     // /// 添加只读文件
-    // pub fn create_readonly_file(&self, name: &str, content: &[u8]) -> VfsResult {
-    //     if self.children.read().contains_key(name) {
-    //         return Err(VfsError::AlreadyExists);
-    //     }
-    //     let file = Arc::new(SimpleReadOnlyFile::new(content.to_vec()));
-    //     self.children.write().insert(name.into(), file);
-    //     Ok(())
-    // }
+    pub fn create_readonly_file(&self, name: &str, content: &[u8]) -> VfsResult {
+        if self.children.read().contains_key(name) {
+            return Err(VfsError::AlreadyExists);
+        }
+        let file = Arc::new(ReadOnlyFile::new(content.to_vec()));
+        self.children.write().insert(name.into(), file);
+        Ok(())
+    }
 
-    // /// 创建子目录
-    // pub fn create_subdir(&self, name: &str) -> VfsResult<Arc<ReadOnlyDirNode>> {
-    //     if self.children.read().contains_key(name) {
-    //         return Err(VfsError::AlreadyExists);
-    //     }
-    //     let subdir = Self::new(Some(self.this.clone()));
-    //     self.children.write().insert(name.into(), subdir.clone());
-    //     Ok(subdir)
-    // }
+    /// 创建子目录
+    pub fn create_subdir(&self, name: &str) -> VfsResult<Arc<ReadOnlyDirNode>> {
+        if self.children.read().contains_key(name) {
+            return Err(VfsError::AlreadyExists);
+        }
+        let subdir = Self::new(Some(self.this.clone()));
+        self.children.write().insert(name.into(), subdir.clone());
+        Ok(subdir)
+    }
 }
 
 impl VfsNodeOps for ReadOnlyDirNode {
@@ -158,42 +158,42 @@ fn split_path(path: &str) -> (&str, Option<&str>) {
 
 // 以下用不到了
 
-// pub struct ReadOnlyFile {
-//     content: Vec<u8>,
-// }
+pub struct ReadOnlyFile {
+    content: Vec<u8>,
+}
 
-// impl ReadOnlyFile {
-//     pub fn new(content: Vec<u8>) -> Self {
-//         Self { content }
-//     }
-// }
+impl ReadOnlyFile {
+    pub fn new(content: Vec<u8>) -> Self {
+        Self { content }
+    }
+}
 
-// impl VfsNodeOps for ReadOnlyFile {
-//     fn get_attr(&self) -> VfsResult<VfsNodeAttr> {
-//         let perm = axfs_vfs::VfsNodePerm::from_bits_truncate(0o444);
-//         Ok(VfsNodeAttr::new(
-//             perm,
-//             VfsNodeType::File,
-//             self.content.len() as u64,
-//             0,
-//         ))
-//     }
+impl VfsNodeOps for ReadOnlyFile {
+    fn get_attr(&self) -> VfsResult<VfsNodeAttr> {
+        let perm = axfs_vfs::VfsNodePerm::from_bits_truncate(0o444);
+        Ok(VfsNodeAttr::new(
+            perm,
+            VfsNodeType::File,
+            self.content.len() as u64,
+            0,
+        ))
+    }
 
-//     fn read_at(&self, offset: u64, buf: &mut [u8]) -> VfsResult<usize> {
-//         let start = self.content.len().min(offset as usize);
-//         let end = self.content.len().min(offset as usize + buf.len());
-//         let src = &self.content[start..end];
-//         buf[..src.len()].copy_from_slice(src);
-//         Ok(src.len())
-//     }
+    fn read_at(&self, offset: u64, buf: &mut [u8]) -> VfsResult<usize> {
+        let start = self.content.len().min(offset as usize);
+        let end = self.content.len().min(offset as usize + buf.len());
+        let src = &self.content[start..end];
+        buf[..src.len()].copy_from_slice(src);
+        Ok(src.len())
+    }
 
-//     fn write_at(&self, _offset: u64, _buf: &[u8]) -> VfsResult<usize> {
-//         Err(AxError::PermissionDenied)
-//     }
+    fn write_at(&self, _offset: u64, _buf: &[u8]) -> VfsResult<usize> {
+        Err(AxError::PermissionDenied)
+    }
 
-//     fn truncate(&self, _size: u64) -> VfsResult {
-//         Err(AxError::PermissionDenied)
-//     }
+    fn truncate(&self, _size: u64) -> VfsResult {
+        Err(AxError::PermissionDenied)
+    }
 
-//     axfs_vfs::impl_vfs_non_dir_default! {}
-// }
+    axfs_vfs::impl_vfs_non_dir_default! {}
+}
