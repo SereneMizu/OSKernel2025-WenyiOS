@@ -3,25 +3,9 @@
 /musl/busybox cp /musl/busybox /bin/busybox
 /musl/busybox cp /musl/busybox /bin/ls
 /musl/busybox cp /musl/busybox /bin/cat
-# # busybox cp /musl/busybox /bin/find
-# # busybox cp /musl/busybox /bin/sh
-# cd /
-# echo "begin ls"
-# # find /
-# ls -lh /musl
-# echo "end ls"
-# exit
-# cd /
-/musl/interrupts_testcode.sh
-/glibc/interrupts_testcode.sh
-exit 0
-
 # ============ init code for oscomp test ============
 # setup the environment
-/musl/busybox mkdir -p /bin
-/musl/busybox cp /musl/busybox /bin/busybox
 # TODO: link busybox to /bin
-busybox cp /musl/busybox /bin/ls
 busybox cp /musl/busybox /bin/sh
 busybox mkdir -p /lib
 busybox mkdir -p /lib64
