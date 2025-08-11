@@ -80,6 +80,8 @@ mod ixgbe;
 
 #[cfg(feature = "visionfive2-sd")]
 mod vf2;
+#[cfg(feature = "dwmac")]
+mod dwmac;
 
 pub mod prelude;
 

@@ -3,11 +3,9 @@
 #![no_std]
 #![cfg_attr(doc, feature(doc_auto_cfg))]
 
-
 #[cfg(feature = "dwmac")]
 /// DWMAC Ethernet driver for StarFive VisionFive 2
 pub mod dwmac;
-
 #[cfg(feature = "fxmac")]
 /// fxmac driver for PhytiumPi
 pub mod fxmac;
@@ -70,6 +68,11 @@ pub trait NetDriverOps: BaseDriverOps {
     /// Allocate a memory buffer of a specified size for network transmission,
     /// returns [`DevResult`]
     fn alloc_tx_buffer(&mut self, size: usize) -> DevResult<NetBufPtr>;
+
+    /// Clear the interrupt status.
+    fn clear_intr_status(&mut self) -> bool {
+        false
+    }
 }
 
 /// A raw buffer struct for network device.

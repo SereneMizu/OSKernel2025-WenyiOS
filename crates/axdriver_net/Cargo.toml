@@ -27,16 +27,8 @@ description = "Common traits and types for network device (NIC) drivers"
 homepage = "https://github.com/arceos-org/arceos"
 documentation = "https://arceos-org.github.io/axdriver_crates/axdriver_net"
 readme = false
-keywords = [
-    "arceos",
-    "driver",
-    "nic",
-]
-categories = [
-    "os",
-    "no-std",
-    "hardware-support",
-]
+keywords = ["arceos", "driver", "nic"]
+categories = ["os", "no-std", "hardware-support"]
 license = "GPL-3.0-or-later OR Apache-2.0 OR MulanPSL-2.0"
 repository = "https://github.com/arceos-org/axdriver_crates"
 
@@ -44,6 +36,7 @@ repository = "https://github.com/arceos-org/axdriver_crates"
 default = []
 fxmac = ["dep:fxmac_rs"]
 ixgbe = ["dep:ixgbe-driver"]
+dwmac = []
 
 [lib]
 name = "axdriver_net"
@@ -53,9 +46,11 @@ path = "src/lib.rs"
 log = "0.4"
 spin = "0.9"
 
+bitflags = "2.8"
+
 [dependencies.axdriver_base]
-version = "0.1"
-path = "../axdriver_base"
+git = "https://github.com/arceos-org/axdriver_crates.git"
+tag = "v0.1.2"
 
 [dependencies.fxmac_rs]
 git = "https://github.com/elliott10/fxmac_rs.git"

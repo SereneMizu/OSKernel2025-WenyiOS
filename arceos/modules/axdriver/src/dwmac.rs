@@ -92,9 +92,10 @@ impl DwmacHal for DwmacHalImpl {
             log::info!("🔧 Platform already initialized");
             return Ok(());
         }
-
+        debug!("before Self::set_clocks_uboot();");
         Self::set_clocks_uboot();
         // Just do a quick status check without changing anything
+        debug!("before Self::print_preserved_status();");
         Self::print_preserved_status();
 
         log::info!("✅ Platform configuration preserved - ready for DWMAC operation");

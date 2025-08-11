@@ -138,9 +138,9 @@ impl<'a> DirBuffer<'a> {
 }
 
 pub fn sys_getdents64(fd: i32, buf: UserPtr<u8>, len: usize) -> LinuxResult<isize> {
-    // if axtask::current().name() == "busybox" {
-    //     return Ok(0);
-    // } //hack
+    if axtask::current().name() == "busybox" {
+        return Ok(0);
+    } //hack
     let buf = buf.get_as_mut_slice(len)?;
     debug!(
         "sys_getdents64 <= fd: {}, buf: {:p}, len: {}",

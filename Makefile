@@ -41,7 +41,7 @@ include scripts/make/oscomp.mk
 TARGET ?= x86_64-unknown-none
 all:
 	# Build for os competition
-	RUSTUP_TOOLCHAIN=nightly-2025-01-18 $(MAKE) test_build ARCH=riscv64 PLATFORM=riscv64-qemu-virt AX_TESTCASE=oscomp BUS=mmio
+	RUSTUP_TOOLCHAIN=nightly-2025-01-18 $(MAKE) test_build ARCH=riscv64 PLATFORM=riscv64-qemu-virt AX_TESTCASE=oscomp BUS=mmio FEATURES=fp_simd,lwext4_rs
 	# If loongarch64-linux-musl-cc is not found, please create a symbolic link to loongarch64-linux-musl-gcc
 	@if [ ! -f /opt/loongarch64-linux-musl-cross/bin/loongarch64-linux-musl-cc ]; then \
 		echo "loongarch64-linux-musl-cc not found, creating symbolic link to loongarch64-linux-musl-gcc"; \
@@ -54,7 +54,7 @@ ifeq ($(filter $(TARGET),$(TARGET_LIST)),)
 $(error TARGET must be one of $(TARGET_LIST))
 endif
 vf2:
-	RUSTUP_TOOLCHAIN=nightly-2025-01-18 $(MAKE) test_build MODE=release ARCH=riscv64 PLATFORM=riscv64-visionfive2 SMP=4 AX_TESTCASE=oscomp 
+	RUSTUP_TOOLCHAIN=nightly-2025-01-18 $(MAKE) test_build MODE=release ARCH=riscv64 PLATFORM=riscv64-visionfive2 SMP=4 FEATURES=driver-dwmac,driver-visionfive2-sd,fp_simd,lwext4_rs AX_TESTCASE=oscomp 
 
 
 # export dummy config for clippy
@@ -81,8 +81,8 @@ test: defconfig
 test_build: ax_root
 	@cp -r $(PWD)/bin/* /root/.cargo/bin
 	@rustup override set nightly-2025-01-18
-	$(MAKE) defconfig EXTRA_CONFIG=$(EXTRA_CONFIG) ARCH=$(ARCH) PLATFORM=$(PLATFORM) MODE=$(MODE)
-	@make -C $(AX_ROOT) A=$(PWD) MODE=$(MODE) EXTRA_CONFIG=$(EXTRA_CONFIG) LOG=$(LOG) PLATFORM=$(PLATFORM) BLK=y NET=y FEATURES=fp_simd,lwext4_rs build
+	$(MAKE) defconfig EXTRA_CONFIG=$(EXTRA_CONFIG) ARCH=$(ARCH) PLATFORM=$(PLATFORM) MODE=$(MODE) FEATURES=$(FEATURES)
+	@make -C $(AX_ROOT) A=$(PWD) MODE=$(MODE) EXTRA_CONFIG=$(EXTRA_CONFIG) LOG=$(LOG) PLATFORM=$(PLATFORM) BLK=y NET=y FEATURES=$(FEATURES) build
 	@if [ "$(ARCH)" = "riscv64" ]; then \
 		cp $(OUT_BIN) kernel-rv; \
 	else \

@@ -1,4 +1,4 @@
-const NET_DEV_FEATURES: &[&str] = &["fxmac", "ixgbe", "virtio-net"];
+const NET_DEV_FEATURES: &[&str] = &["fxmac", "ixgbe", "dwmac", "virtio-net"];
 // 有第一个可用的，后面就没用了
 // const BLOCK_DEV_FEATURES: &[&str] = &["ramdisk", "bcm2835-sdhci", "virtio-blk"];
 // FIXME: 这个条件编译不起作用

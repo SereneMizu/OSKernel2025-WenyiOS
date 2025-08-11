@@ -30,6 +30,7 @@ ixgbe = ["net", "axdriver_net/ixgbe", "dep:axalloc", "dep:axhal", "dep:axdma"]
 fxmac = ["net", "axdriver_net/fxmac", "dep:axalloc", "dep:axhal", "dep:axdma"]
 visionfive2-sd = ["block", "dep:visionfive2-sd", "dep:axhal", "bus-mmio"]
 # more devices example: e1000 = ["net", "axdriver_net/e1000"]
+dwmac = ["net", "axdriver_net/dwmac", "dep:axalloc", "dep:axhal", "dep:axdma"]
 
 default = ["bus-pci"]
 
@@ -49,6 +50,7 @@ axconfig = { workspace = true, optional = true }
 axdma = { workspace = true, optional = true }
 axsync.workspace = true
 visionfive2-sd = { git = "https://github.com/os-module/visionfive2-sd.git", optional = true }
+jh7110-vf2-13b-pac = "0.2.0"
 
 [build-dependencies]
 cfg-if = "1.0"

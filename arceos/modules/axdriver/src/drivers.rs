@@ -188,3 +188,41 @@ cfg_if::cfg_if! {
         }
     }
 }
+
+
+
+
+cfg_if::cfg_if! {
+    if #[cfg(net_dev = "dwmac")] {
+        use crate::dwmac::DwmacHalImpl;
+        use axhal::mem::phys_to_virt;
+        use core::ptr::NonNull;
+
+        register_net_driver!(DwmacDriver, axdriver_net::dwmac::DwmacNic<DwmacHalImpl>);
+
+        pub struct DwmacDriver;
+        impl DriverProbe for DwmacDriver {
+            fn probe_global() -> Option<AxDeviceEnum> {
+                let mmio_base = 0x16040000; // GMAC1 base address
+                let mmio_size = 0x10000; // Default size
+                let gmac_name = "GMAC1";
+                
+                info!("Probing DWMAC driver at {:#x} ({})", mmio_base, gmac_name);
+                
+                let base_ptr = unsafe { NonNull::new_unchecked(phys_to_virt(mmio_base.into()).as_mut_ptr()) };
+                
+                // Initialize the DWMAC device
+                match axdriver_net::dwmac::DwmacNic::<DwmacHalImpl>::init(base_ptr, mmio_size) {
+                    Ok(device) => {
+                        info!("✅ DWMAC driver ({}) registered successfully!", gmac_name);
+                        Some(AxDeviceEnum::from_net(device))
+                    }
+                    Err(e) => {
+                        error!("❌ DWMAC driver ({}) registration failed: {}", gmac_name, e);
+                        None
+                    }
+                }
+            }
+        }
+    }
+}
