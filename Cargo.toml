@@ -104,6 +104,7 @@ syscalls = { git = "https://github.com/jasonwhite/syscalls.git", rev = "92624de"
 [patch.crates-io]
 page_table_multiarch = { git = "https://github.com/Mivik/page_table_multiarch.git" }
 page_table_entry = { git = "https://github.com/Mivik/page_table_multiarch.git" }
+axdriver_net = { path = "./crates/axdriver_net" }
 
 [profile.release]
 lto = true

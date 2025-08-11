@@ -82,5 +82,10 @@ macro_rules! for_each_drivers {
             type $drv_type = crate::vf2::VisionFive2SdDriver;
             $code
         }
+        #[cfg(net_dev = "dwmac")]
+        {
+            type $drv_type = crate::drivers::DwmacDriver;
+            $code
+        }
     }};
 }

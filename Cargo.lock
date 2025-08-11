@@ -1808,3 +1808,7 @@ dependencies = [
  "quote",
  "syn 2.0.100",
 ]
+
+[[patch.unused]]
+name = "axdriver_net"
+version = "0.1.2"
