@@ -53,10 +53,7 @@ pub fn sys_execve(
         new_args.extend(args);
         new_args
     } else {
-        // args.to_vec()
-        let mut args_with_absolute_path = vec![path.to_string()];
-        args_with_absolute_path.extend(args.iter().skip(1).cloned());
-        args_with_absolute_path
+        args.to_vec()
     };
 
     let (entry_point, user_stack_base) =
