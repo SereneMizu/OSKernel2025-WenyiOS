@@ -1,26 +1,26 @@
 #!/usr/bin/env bash
 # echo "np666"
 # exit 0
-/musl/busybox mkdir -p /bin
-/musl/busybox cp /musl/busybox /bin/busybox
-/musl/busybox cp /musl/busybox /bin/ls
-/musl/busybox cp /musl/busybox /bin/cat
-# # busybox cp /musl/busybox /bin/find
-# # busybox cp /musl/busybox /bin/sh
-cd /
-ls /
-# /musl/busybox sleep 1h
-echo "np666"
-exit 0
-# echo "begin ls"
-# # find /
-# ls -lh /musl
-# echo "end ls"
-# exit
+# /musl/busybox mkdir -p /bin
+# /musl/busybox cp /musl/busybox /bin/busybox
+# # /musl/busybox cp /musl/busybox /bin/ls
+# # /musl/busybox cp /musl/busybox /bin/cat
+# # # busybox cp /musl/busybox /bin/find
+# # # busybox cp /musl/busybox /bin/sh
 # cd /
-/musl/interrupts_testcode.sh
-/glibc/interrupts_testcode.sh
-exit 0
+# ls /
+# # /musl/busybox sleep 1h
+# echo "np666"
+# exit 0
+# # echo "begin ls"
+# # # find /
+# # ls -lh /musl
+# # echo "end ls"
+# # exit
+# # cd /
+# /musl/interrupts_testcode.sh
+# /glibc/interrupts_testcode.sh
+# exit 0
 
 # ============ init code for oscomp test ============
 # setup the environment
