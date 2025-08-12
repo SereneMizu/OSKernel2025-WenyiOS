@@ -9,11 +9,13 @@ use crate::readonly_ramfs::ReadOnlyRamFileSystem;
 pub(crate) fn devfs() -> Arc<fs::devfs::DeviceFileSystem> {
     let null = fs::devfs::NullDev;
     let zero = fs::devfs::ZeroDev;
+    let urandom = fs::devfs::ZeroDev;
     let bar = fs::devfs::ZeroDev;
     let devfs = fs::devfs::DeviceFileSystem::new();
     let foo_dir = devfs.mkdir("foo");
     devfs.add("null", Arc::new(null));
     devfs.add("zero", Arc::new(zero));
+    devfs.add("urandom", Arc::new(urandom));
     foo_dir.add("bar", Arc::new(bar));
     // hwclock: /dev/misc/rtc
     let rtc = fs::devfs::ZeroDev;

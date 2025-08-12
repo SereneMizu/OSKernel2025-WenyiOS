@@ -1,11 +1,9 @@
-#!/usr/bin/env bash
-/musl/busybox mkdir -p /bin
-/musl/busybox cp /musl/busybox /bin/busybox
-/musl/busybox cp /musl/busybox /bin/ls
-/musl/busybox cp /musl/busybox /bin/cat
 # ============ init code for oscomp test ============
 # setup the environment
+/musl/busybox mkdir -p /bin
+/musl/busybox cp /musl/busybox /bin/busybox
 # TODO: link busybox to /bin
+busybox cp /musl/busybox /bin/ls
 busybox cp /musl/busybox /bin/sh
 busybox mkdir -p /lib
 busybox mkdir -p /lib64
@@ -15,23 +13,22 @@ busybox cp /musl/lib/libc.so /lib/ld-linux-riscv64-lp64.so.1
 # ============ test cases compiled with musl ============
 # setup musl libraries
 # TODO: use symlink instead of cp
-# busybox cp /musl/lib/libc.so /lib/ld-musl-aarch64.so.1
+busybox cp /musl/lib/libc.so /lib/ld-musl-aarch64.so.1
 busybox cp /musl/lib/libc.so /lib/ld-musl-riscv64-sf.so.1
 busybox cp /musl/lib/libc.so /lib/ld-linux-riscv64-lp64d.so.1
 busybox cp /musl/lib/libc.so /lib/ld-musl-riscv64.so.1
-# busybox cp /musl/lib/libc.so /lib/ld-linux-loongarch-lp64d.so.1
-# busybox cp /musl/lib/libc.so /lib/ld-linux-x86-64.so.2
-# busybox cp /musl/lib/libc.so /lib/ld-musl-x86_64.so.1
+busybox cp /musl/lib/libc.so /lib/ld-linux-loongarch-lp64d.so.1
+busybox cp /musl/lib/libc.so /lib/ld-linux-x86-64.so.2
+busybox cp /musl/lib/libc.so /lib/ld-musl-x86_64.so.1
 busybox cp /musl/lib/dlopen_dso.so /lib/dlopen_dso.so
 busybox cp /musl/lib/tls_align_dso.so /lib/tls_align_dso.so
 busybox cp /musl/lib/tls_get_new-dtv_dso.so /lib/tls_get_new-dtv_dso.so
 busybox cp /musl/lib/dtls_init_dso.so /lib/dtls_init_dso.so
 busybox cp -r /lib /lib64
-# busybox cp /musl/lib/libc.so /lib64/ld-musl-loongarch-lp64d.so.1
-# busybox cp /musl/lib/libc.so /lib64/ld-linux-loongarch-lp64d.so.1
-# busybox ls -l /lib/
-# busybox ls -l /lib64/
-
+busybox cp /musl/lib/libc.so /lib64/ld-musl-loongarch-lp64d.so.1
+busybox cp /musl/lib/libc.so /lib64/ld-linux-loongarch-lp64d.so.1
+busybox ls -l /lib/
+busybox ls -l /lib64/
 # begin test
 /musl/basic_testcode.sh
 /musl/libctest_testcode.sh
@@ -52,3 +49,4 @@ busybox ls -l /lib64/
 /glibc/lua_testcode.sh
 /glibc/busybox_testcode.sh
 /glibc/iozone_testcode.sh
+
