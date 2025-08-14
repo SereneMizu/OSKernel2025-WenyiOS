@@ -37,25 +37,25 @@ pub(crate) fn procfs() -> VfsResult<Arc<ReadOnlyRamFileSystem>> {
     let procfs = Arc::new(ReadOnlyRamFileSystem::new());
     let proc_root = procfs.root_dir_node();
 
-    // // Create /proc/sys/net/core/somaxconn
-    // let sys_dir = proc_root.create_subdir("sys")?;
-    // let net_dir = sys_dir.create_subdir("net")?;
-    // let core_dir = net_dir.create_subdir("core")?;
-    // core_dir.create_readonly_file("somaxconn", "")?;
+    // Create /proc/sys/net/core/somaxconn
+    let sys_dir = proc_root.create_subdir("sys")?;
+    let net_dir = sys_dir.create_subdir("net")?;
+    let core_dir = net_dir.create_subdir("core")?;
+    core_dir.create_readonly_file("somaxconn", b"")?;
 
-    // // Create /proc/sys/vm/overcommit_memory
-    // let vm_dir = sys_dir.create_subdir("vm")?;
-    // vm_dir.create_readonly_file("overcommit_memory", "")?;
+    // Create /proc/sys/vm/overcommit_memory
+    let vm_dir = sys_dir.create_subdir("vm")?;
+    vm_dir.create_readonly_file("overcommit_memory", b"")?;
 
-    // // Create /proc/meminfo
-    // proc_root.create_readonly_file("meminfo", "")?;
+    // Create /proc/meminfo
+    proc_root.create_readonly_file("meminfo", b"")?;
 
-    // // Create /proc/mounts
-    // proc_root.create_readonly_file("mounts", "")?;
+    // Create /proc/mounts
+    proc_root.create_readonly_file("mounts", b"")?;
 
-    // // Create /proc/self/stat
-    // let self_dir = proc_root.create_subdir("self")?;
-    // self_dir.create_readonly_file("stat", "")?;
+    // Create /proc/self/stat
+    let self_dir = proc_root.create_subdir("self")?;
+    self_dir.create_readonly_file("stat", b"")?;
 
     // 添加 /proc/interrupts 节点
     let interrupts_file = Arc::new(ProcInterruptsFile::new());

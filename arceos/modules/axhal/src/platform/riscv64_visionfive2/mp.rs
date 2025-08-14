@@ -15,6 +15,6 @@ pub fn start_secondary_cpu(hartid: usize, stack_top: PhysAddr) {
     debug!("run virt_to_phys");
     let entry = virt_to_phys(va!(_start_secondary as usize));
     debug!("run hart_start");
-    sbi_rt::hart_start(hartid, entry.as_usize(), stack_top.as_usize());
+    sbi_rt::hart_start(hartid + 1, entry.as_usize(), stack_top.as_usize());
     debug!("exit start_secondary_cpu");
 }

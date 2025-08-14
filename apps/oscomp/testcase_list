@@ -54,15 +54,16 @@ busybox cp -r /lib /lib64
 # busybox ls -l /lib/
 # busybox ls -l /lib64/
 
-/musl/iperf_testcode.sh
-/musl/netperf_testcode.sh
+# /musl/iperf_testcode.sh
+# /musl/netperf_testcode.sh
 # begin test
-# /musl/basic_testcode.sh
+/musl/basic_testcode.sh
 # /musl/libctest_testcode.sh
 # /musl/lua_testcode.sh
 # /musl/busybox_testcode.sh
 # /musl/iozone_testcode.sh
 
+exit 0
 # ============ test cases compiled with glibc ============
 # setup glibc libraries
 busybox cp -v /glibc/lib/. /lib/
