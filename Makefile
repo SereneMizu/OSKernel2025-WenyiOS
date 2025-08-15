@@ -56,7 +56,8 @@ endif
 vf2:
 	RUSTUP_TOOLCHAIN=nightly-2025-01-18 $(MAKE) test_build MODE=release ARCH=riscv64 PLATFORM=riscv64-visionfive2 SMP=4 FEATURES=driver-dwmac,driver-visionfive2-sd,fp_simd,lwext4_rs AX_TESTCASE=oscomp 
 
-
+2k1:
+	RUSTUP_TOOLCHAIN=nightly-2025-01-18 $(MAKE) test_build MODE=release ARCH=loongarch64 PLATFORM=loongarch64-2k1000la SMP=2 FEATURES= AX_TESTCASE=oscomp
 # export dummy config for clippy
 clippy: defconfig
 	@AX_CONFIG_PATH=$(PWD)/.axconfig.toml cargo clippy --target $(TARGET) --all-features -- -D warnings -A clippy::new_without_default	
@@ -86,7 +87,7 @@ test_build: ax_root
 	@if [ "$(ARCH)" = "riscv64" ]; then \
 		cp $(OUT_BIN) kernel-rv; \
 	else \
-		cp $(OUT_ELF) kernel-la; \
+		cp $(OUT_BIN) kernel-la; \
 	fi
 
 defconfig build run justrun debug disasm: ax_root

@@ -124,9 +124,16 @@ pub extern "C" fn rust_main(cpu_id: usize, dtb: usize) -> ! {
         "Boot at {}\n",
         chrono::DateTime::from_timestamp_nanos(axhal::time::wall_time_nanos() as _),
     );
-
+    ax_println!("axlog::init");
     axlog::init();
+    debug!("axlog::init done");
+    ax_println!("axlog::init done");
+
+    ax_println!("axlog::set_max_level");
     axlog::set_max_level(option_env!("AX_LOG").unwrap_or("")); // no effect if set `log-level-*` features
+    debug!("axlog::set_max_level done");
+    ax_println!("axlog::set_max_level done");
+
     info!("Logging is enabled.");
     info!("Primary CPU {} started, dtb = {:#x}.", cpu_id, dtb);
 
@@ -192,7 +199,7 @@ pub extern "C" fn rust_main(cpu_id: usize, dtb: usize) -> ! {
         debug!("wait for cpu init ok");
         core::hint::spin_loop();
     }
-    
+
     debug!("jump to main");
     unsafe { main() };
 

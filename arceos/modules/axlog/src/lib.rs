@@ -255,8 +255,10 @@ pub fn init() {
 ///
 /// `level` should be one of `off`, `error`, `warn`, `info`, `debug`, `trace`.
 pub fn set_max_level(level: &str) {
+    ax_println!("axlog::set_max_level: {}", level);
     let lf = LevelFilter::from_str(level)
         .ok()
         .unwrap_or(LevelFilter::Off);
     log::set_max_level(lf);
+    ax_println!("axlog::set_max_level done");
 }
