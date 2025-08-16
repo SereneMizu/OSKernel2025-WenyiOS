@@ -3,11 +3,10 @@
 use crate::mem::phys_to_virt;
 use core::fmt::Write;
 use kspin::SpinNoIrq;
-use memory_addr::PhysAddr;
+use memory_addr::{PhysAddr, VirtAddr};
 
-const UART_BASE: PhysAddr = pa!(axconfig::devices::UART_BASE_ADDR);
-
-static COM1: SpinNoIrq<Uart> = SpinNoIrq::new(Uart::new(UART_BASE.as_usize()));
+const UART_BASE: VirtAddr = va!(axconfig::devices::UART_BASE_ADDR);
+static UART: SpinNoIrq<Uart> = SpinNoIrq::new(Uart::new(UART_BASE.as_usize()));
 
 pub struct Uart {
     base_address: usize,
@@ -57,7 +56,7 @@ impl Write for Uart {
 
 /// Writes a byte to the console.
 pub fn putchar(c: u8) {
-    let mut uart = COM1.lock();
+    let mut uart = UART.lock();
     match c {
         b'\n' => {
             uart.putchar(b'\r');
@@ -69,12 +68,12 @@ pub fn putchar(c: u8) {
 
 pub fn write_fmt(args: core::fmt::Arguments) {
     use core::fmt::Write;
-    COM1.lock().write_fmt(args).unwrap();
+    UART.lock().write_fmt(args).unwrap();
 }
 
 /// Reads a byte from the console, or returns [`None`] if no input is available.
 pub fn getchar() -> Option<u8> {
-    COM1.lock().getchar()
+    UART.lock().getchar()
 }
 
 pub fn write_bytes(bytes: &[u8]) {
@@ -84,7 +83,7 @@ pub fn write_bytes(bytes: &[u8]) {
 }
 pub fn read_bytes(bytes: &mut [u8]) -> usize {
     for (i, byte) in bytes.iter_mut().enumerate() {
-        match COM1.lock().getchar() {
+        match UART.lock().getchar() {
             Some(c) => *byte = c,
             None => return i,
         }
