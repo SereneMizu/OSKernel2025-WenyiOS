@@ -50,3 +50,5 @@ busybox ls -l /lib64/
 /glibc/busybox_testcode.sh
 /glibc/iozone_testcode.sh
 
+/musl/libcbench_testcode.sh
+/glibc/libcbench_testcode.sh
