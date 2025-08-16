@@ -1,9 +1,9 @@
 //! Uart 16550.
 
+use crate::mem::phys_to_virt;
 use core::fmt::Write;
 use kspin::SpinNoIrq;
 use memory_addr::PhysAddr;
-use crate::mem::phys_to_virt;
 
 const UART_BASE: PhysAddr = pa!(axconfig::devices::UART_BASE_ADDR);
 

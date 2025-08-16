@@ -17,6 +17,7 @@ pub fn platform_init() {}
 pub fn platform_init_secondary() {}
 
 unsafe extern "C" {
+    fn handle_tlb_refill();
     fn rust_main(cpu_id: usize, dtb: usize);
     #[cfg(feature = "smp")]
     fn rust_main_secondary(cpu_id: usize);
@@ -25,13 +26,17 @@ unsafe extern "C" {
 /// Rust temporary entry point
 ///
 /// This function will be called after assembly boot stage.
+#[allow(static_mut_refs)]
 unsafe extern "C" fn rust_entry(cpu_id: usize) {
     crate::mem::clear_bss();
     // super::console::init_early();
     crate::cpu::init_primary(cpu_id);
     super::time::init_primary();
     super::time::init_percpu();
-
+    crate::arch::tlb_init(
+        boot::KERNEL_PAGE_TABLE.as_ptr() as usize,
+        handle_tlb_refill as usize,
+    );
     unsafe {
         rust_main(cpu_id, 0);
     }

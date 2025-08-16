@@ -51,7 +51,9 @@ struct LogIfImpl;
 #[crate_interface::impl_interface]
 impl axlog::LogIf for LogIfImpl {
     fn console_write_str(s: &str) {
+        // axhal::console::write_bytes(b"run axhal::console::write_bytes\n");
         axhal::console::write_bytes(s.as_bytes());
+        // axhal::console::write_bytes(b"run axhal::console::write_bytes done\n");
     }
 
     fn current_time() -> core::time::Duration {
@@ -124,15 +126,12 @@ pub extern "C" fn rust_main(cpu_id: usize, dtb: usize) -> ! {
         "Boot at {}\n",
         chrono::DateTime::from_timestamp_nanos(axhal::time::wall_time_nanos() as _),
     );
-    ax_println!("axlog::init");
     axlog::init();
-    debug!("axlog::init done");
-    ax_println!("axlog::init done");
 
-    ax_println!("axlog::set_max_level");
     axlog::set_max_level(option_env!("AX_LOG").unwrap_or("")); // no effect if set `log-level-*` features
-    debug!("axlog::set_max_level done");
-    ax_println!("axlog::set_max_level done");
+    ax_println!("run debug!");
+    debug!("It's a debug message!");
+    ax_println!("run debug! done");
 
     info!("Logging is enabled.");
     info!("Primary CPU {} started, dtb = {:#x}.", cpu_id, dtb);
