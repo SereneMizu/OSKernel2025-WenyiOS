@@ -1,92 +1,40 @@
-//! Uart 16550.
-
-use crate::mem::phys_to_virt;
-use core::fmt::Write;
 use kspin::SpinNoIrq;
-use memory_addr::{PhysAddr, VirtAddr};
+use lazyinit::LazyInit;
+use ns16550a::Uart;
 
-const UART_BASE: VirtAddr = va!(axconfig::devices::UART_BASE_ADDR);
-static UART: SpinNoIrq<Uart> = SpinNoIrq::new(Uart::new(UART_BASE.as_usize()));
+static UART: LazyInit<SpinNoIrq<Uart>> = LazyInit::new();
 
-pub struct Uart {
-    base_address: usize,
-}
-
-impl Uart {
-    pub const fn new(base_address: usize) -> Self {
-        Uart { base_address }
-    }
-
-    pub fn putchar(&mut self, c: u8) {
-        let ptr = self.base_address as *mut u8;
-        loop {
-            unsafe {
-                let c = ptr.add(5).read_volatile();
-                if c & (1 << 5) != 0 {
-                    break;
-                }
-            }
-        }
-        unsafe {
-            ptr.add(0).write_volatile(c);
-        }
-    }
-
-    pub fn getchar(&mut self) -> Option<u8> {
-        let ptr = self.base_address as *mut u8;
-        unsafe {
-            if ptr.add(5).read_volatile() & 1 == 0 {
-                // The DR bit is 0, meaning no data
-                None
-            } else {
-                // The DR bit is 1, meaning data!
-                Some(ptr.add(0).read_volatile())
-            }
-        }
-    }
-}
-impl Write for Uart {
-    fn write_str(&mut self, s: &str) -> core::fmt::Result {
-        for c in s.bytes() {
-            self.putchar(c);
-        }
-        Ok(())
-    }
-}
-
-/// Writes a byte to the console.
-pub fn putchar(c: u8) {
-    let mut uart = UART.lock();
-    match c {
-        b'\n' => {
-            uart.putchar(b'\r');
-            uart.putchar(b'\n');
-        }
-        c => uart.putchar(c),
-    }
-}
-
-pub fn write_fmt(args: core::fmt::Arguments) {
-    use core::fmt::Write;
-    UART.lock().write_fmt(args).unwrap();
-}
-
-/// Reads a byte from the console, or returns [`None`] if no input is available.
-pub fn getchar() -> Option<u8> {
-    UART.lock().getchar()
-}
-
+/// Writes bytes to the console from input u8 slice.
 pub fn write_bytes(bytes: &[u8]) {
     for &c in bytes {
-        putchar(c);
+        let uart = UART.lock();
+        match c {
+            b'\n' => {
+                while uart.put(b'\r').is_none() {};
+                while uart.put(b'\n').is_none() {};
+            }
+            c => {
+                while uart.put(c).is_none() {};
+            }
+        }
     }
 }
+
+/// Reads bytes from the console into the given mutable slice.
+/// Returns the number of bytes read.
 pub fn read_bytes(bytes: &mut [u8]) -> usize {
     for (i, byte) in bytes.iter_mut().enumerate() {
-        match UART.lock().getchar() {
+        match UART.lock().get() {
             Some(c) => *byte = c,
             None => return i,
         }
     }
     bytes.len()
+}
+
+/// Early stage initialization for ns16550a
+pub(super) fn init_early() {
+    let vaddr = axconfig::devices::UART_PADDR + super::consts::DEVICE_DMW_ADDR;
+    let uart = Uart::new(vaddr);
+    UART.init_once(SpinNoIrq::new(uart));
 }

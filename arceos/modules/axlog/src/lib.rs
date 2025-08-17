@@ -131,18 +131,13 @@ struct Logger;
 
 impl Write for Logger {
     fn write_str(&mut self, s: &str) -> fmt::Result {
-        // call_interface!(LogIf::console_write_str, "run write_str\n");
         cfg_if::cfg_if! {
             if #[cfg(feature = "std")] {
                 std::print!("{}", s);
             } else {
-                        // call_interface!(LogIf::console_write_str, "run console_write_str\n");
-
                 call_interface!(LogIf::console_write_str, s);
             }
         }
-        // call_interface!(LogIf::console_write_str, "run write_str done\n");
-
         Ok(())
     }
 }
@@ -211,8 +206,6 @@ impl Log for Logger {
                         ));
                     }
                 } else {
-                    // call_interface!(LogIf::console_write_str, "run __print_impl \n");
-
                     // neither CPU ID nor task ID is shown
                     __print_impl(with_color!(
                         ColorCode::White,
@@ -233,14 +226,10 @@ impl Log for Logger {
 
 /// Prints the formatted string to the console.
 pub fn print_fmt(args: fmt::Arguments) -> fmt::Result {
-    // call_interface!(LogIf::console_write_str, "run print_fmt \n");
-
     use kspin::SpinNoIrq; // TODO: more efficient
     static LOCK: SpinNoIrq<()> = SpinNoIrq::new(());
 
     let _guard = LOCK.lock();
-    // call_interface!(LogIf::console_write_str, "run Logger.write_fmt(args) \n");
-
     Logger.write_fmt(args)
 }
 
