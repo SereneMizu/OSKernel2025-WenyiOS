@@ -123,12 +123,16 @@ pub fn sys_mmap(
         !map_flags.contains(MmapFlags::ANONYMOUS)
     };
 
-    aspace.map_alloc(
-        start_addr,
-        aligned_length,
-        permission_flags.into(),
-        populate,
-    )?;
+    if !map_flags.contains(MmapFlags::SHARED) {
+        aspace.map_alloc(
+            start_addr,
+            aligned_length,
+            permission_flags.into(), //这个玩意和pt
+            populate,
+        )?;
+    } else {
+        aspace.map_shared(start_addr, aligned_length, permission_flags.into(), None)?;
+    }
 
     if populate {
         let file = File::from_fd(fd)?;

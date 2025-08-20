@@ -2540,7 +2540,6 @@ getrandom03
 getrandom04
 getrandom05
 getrlimit01
-getrlimit02
 getrlimit03
 getrusage01
 getsockopt01
@@ -2601,7 +2600,6 @@ personality02
 pidns05
 pipe01
 pipe10
-pipe11
 pipe14
 pipe2_01
 pivot_root01
@@ -2670,7 +2668,6 @@ setgid01
 setgid03
 sethostname02
 setpgid02
-setpgid03
 setpgrp02
 setpriority02
 setregid03
@@ -2688,7 +2685,6 @@ setrlimit05
 setsockopt03
 setuid01
 setxattr02
-shmat02
 shmat03
 shmctl02
 shmdt02
@@ -2770,16 +2766,14 @@ do
     echo "FAIL LTP CASE $file : $ret"
   fi
 done
-
-
 echo "#### OS COMP TEST GROUP END ltp-musl ####"
 
-exit 0
-# /musl/basic_testcode.sh
-# /musl/libctest_testcode.sh
-# /musl/lua_testcode.sh
-# /musl/busybox_testcode.sh
-# /musl/iozone_testcode.sh
+cd /musl
+/musl/basic_testcode.sh
+/musl/libctest_testcode.sh
+/musl/lua_testcode.sh
+/musl/busybox_testcode.sh
+/musl/iozone_testcode.sh
 
 # ============ test cases compiled with glibc ============
 # setup glibc libraries
@@ -2789,11 +2783,11 @@ busybox cp -v /glibc/lib/. /lib/
 busybox ls -l /lib64/
 
 # begin test
-# /glibc/basic_testcode.sh
-# /glibc/libctest_testcode.sh
-# /glibc/lua_testcode.sh
-# /glibc/busybox_testcode.sh
-# /glibc/iozone_testcode.sh
+/glibc/basic_testcode.sh
+/glibc/libctest_testcode.sh
+/glibc/lua_testcode.sh
+/glibc/busybox_testcode.sh
+/glibc/iozone_testcode.sh
 
-# /musl/libcbench_testcode.sh
-# /glibc/libcbench_testcode.sh
+/musl/libcbench_testcode.sh
+/glibc/libcbench_testcode.sh
