@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+/bin/busybox ash
+exit 0
 # echo "np666"
 # exit 0
 # /musl/busybox mkdir -p /bin
