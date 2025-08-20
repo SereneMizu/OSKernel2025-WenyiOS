@@ -339,6 +339,13 @@ fn handle_syscall(tf: &mut TrapFrame, syscall_num: usize) -> isize {
             tf.arg4().into(),
             tf.arg5().into(),
         ),
+        Sysno::fchmodat => stub_bypass(syscall_num),
+        Sysno::epoll_create1 => stub_bypass(syscall_num),
+        Sysno::setitimer => stub_bypass(syscall_num),
+        Sysno::capget => stub_bypass(syscall_num),
+        Sysno::setpgid => stub_bypass(syscall_num),
+        Sysno::msync => stub_bypass(syscall_num),
+        Sysno::fchown => stub_bypass(syscall_num),
 
         _ => stub_unimplemented(syscall_num),
     };

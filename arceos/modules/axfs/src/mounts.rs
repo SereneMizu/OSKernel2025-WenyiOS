@@ -48,7 +48,7 @@ pub(crate) fn procfs() -> VfsResult<Arc<ReadOnlyRamFileSystem>> {
     vm_dir.create_readonly_file("overcommit_memory", b"0\n")?;
 
     // Create /proc/meminfo
-    proc_root.create_readonly_file("meminfo", b"")?;
+    proc_root.create_readonly_file("meminfo", b"MemTotal:        8130280 kB\nMemFree:          957268 kB\nMemAvailable:    3733764 kB\nSwapCached:         6312 kB\nSwapTotal:        998396 kB\nSwapFree:         884532 kB")?;
 
     // Create /proc/mounts
     proc_root.create_readonly_file("mounts", b"")?;
