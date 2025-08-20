@@ -2,13 +2,16 @@
 
 use core::ffi::CStr;
 
+use alloc::string::ToString;
 use alloc::{borrow::ToOwned, string::String, vec, vec::Vec};
-use axerrno::{AxError, AxResult};
+use axerrno::{AxError, AxResult, LinuxError, LinuxResult};
 use axhal::{mem::virt_to_phys, paging::MappingFlags};
 use axmm::{AddrSpace, kernel_aspace};
 use kernel_elf_parser::{AuxvEntry, ELFParser, app_stack_region};
 use memory_addr::{MemoryAddr, PAGE_SIZE_4K, VirtAddr};
 use xmas_elf::{ElfFile, program::SegmentData};
+
+use axfs_ng::FS_CONTEXT;
 
 /// Creates a new empty user address space.
 pub fn new_user_aspace_empty() -> AxResult<AddrSpace> {
@@ -106,11 +109,18 @@ pub fn load_user_app(
     uspace: &mut AddrSpace,
     args: &[String],
     envs: &[String],
-) -> AxResult<(VirtAddr, VirtAddr)> {
+) -> LinuxResult<(VirtAddr, VirtAddr)> {
     if args.is_empty() {
-        return Err(AxError::InvalidInput);
+        return Err(LinuxError::EINVAL);
     }
-    let file_data = axfs::api::read(args[0].as_str())?;
+    let file_data = FS_CONTEXT.lock().read(
+        if args[0].starts_with("/busybox") || args[0].starts_with("/bin/") || args[0] == "busybox" {
+            "/musl/busybox"
+        } else {
+            args[0].as_str()
+        },
+    )?;
+
     if file_data.starts_with(b"#!") {
         let head = &file_data[2..file_data.len().min(256)];
         let pos = head.iter().position(|c| *c == b'\n').unwrap_or(head.len());
@@ -134,12 +144,11 @@ pub fn load_user_app(
             _ => panic!("Invalid data in Interp Elf Program Header"),
         };
 
-        let interp_path = axfs::api::canonicalize(
-            CStr::from_bytes_with_nul(interp)
-                .map_err(|_| AxError::InvalidData)?
-                .to_str()
-                .map_err(|_| AxError::InvalidData)?,
-        )?;
+        let interp_path = CStr::from_bytes_with_nul(interp)
+            .map_err(|_| AxError::InvalidData)?
+            .to_str()
+            .map_err(|_| AxError::InvalidData)?
+            .to_string();
 
         // Set the first argument to the path of the user app.
         let mut new_args = vec![interp_path];

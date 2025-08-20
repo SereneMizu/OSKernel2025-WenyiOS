@@ -2,7 +2,7 @@
 axfeat = { path = "%AX_ROOT%/api/axfeat" }
 
 axconfig = { path = "%AX_ROOT%/modules/axconfig" }
-axfs = { path = "%AX_ROOT%/modules/axfs" }
+axfs-ng = { path = "%AX_ROOT%/modules/axfs-ng" }
 axhal = { path = "%AX_ROOT%/modules/axhal" }
 axlog = { path = "%AX_ROOT%/modules/axlog" }
 axmm = { path = "%AX_ROOT%/modules/axmm" }
@@ -15,6 +15,16 @@ axalloc = { path = "%AX_ROOT%/modules/axalloc" }
 
 
 [source.crates-io]
+replace-with = "vendored-sources"
+
+[source."git+https://github.com/Mivik/axfs-ng-vfs?rev=517cd09"]
+git = "https://github.com/Mivik/axfs-ng-vfs"
+rev = "517cd09"
+replace-with = "vendored-sources"
+
+[source."git+https://github.com/Mivik/lwext4_rust?rev=ebd38f6"]
+git = "https://github.com/Mivik/lwext4_rust"
+rev = "ebd38f6"
 replace-with = "vendored-sources"
 
 [source."git+https://github.com/Mivik/page_table_multiarch.git"]
@@ -54,10 +64,6 @@ git = "https://github.com/arceos-org/scheduler.git"
 tag = "v0.1.0"
 replace-with = "vendored-sources"
 
-[source."git+https://github.com/battieststone4/lwext4_rust.git"]
-git = "https://github.com/battieststone4/lwext4_rust.git"
-replace-with = "vendored-sources"
-
 [source."git+https://github.com/jasonwhite/syscalls.git?rev=92624de"]
 git = "https://github.com/jasonwhite/syscalls.git"
 rev = "92624de"
@@ -65,11 +71,6 @@ replace-with = "vendored-sources"
 
 [source."git+https://github.com/oscomp/arceos.git"]
 git = "https://github.com/oscomp/arceos.git"
-replace-with = "vendored-sources"
-
-[source."git+https://github.com/rafalh/rust-fatfs?rev=85f06e0"]
-git = "https://github.com/rafalh/rust-fatfs"
-rev = "85f06e0"
 replace-with = "vendored-sources"
 
 [source."git+https://github.com/rcore-os/smoltcp.git?rev=8bf9a9a"]

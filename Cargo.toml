@@ -26,7 +26,8 @@ axfeat = { git = "https://github.com/oscomp/arceos.git", features = [
 
 axalloc = { git = "https://github.com/oscomp/arceos.git", features = ["page-alloc-4g"] }
 axconfig = { git = "https://github.com/oscomp/arceos.git" }
-axfs = { git = "https://github.com/oscomp/arceos.git" }
+axfs-ng = { git = "https://github.com/oscomp/arceos.git" }
+axfs-ng-vfs = { git = "https://github.com/Mivik/axfs-ng-vfs", rev = "517cd09" }
 axhal = { git = "https://github.com/oscomp/arceos.git", features = ["uspace"] }
 axlog = { git = "https://github.com/oscomp/arceos.git" }
 axmm = { git = "https://github.com/oscomp/arceos.git" }
@@ -74,7 +75,7 @@ lwext4_rs = ["axfeat/lwext4_rs"]
 [dependencies]
 axfeat.workspace = true
 
-axfs.workspace = true
+axfs-ng.workspace = true
 axhal.workspace = true
 axlog.workspace = true
 axruntime.workspace = true
