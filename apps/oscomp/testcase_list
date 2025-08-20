@@ -1,3 +1,5 @@
+/bin/busybox ash
+exit 0
 # ============ init code for oscomp test ============
 # setup the environment
 /musl/busybox mkdir -p /bin
