@@ -1,40 +1,40 @@
 use core::ffi::{c_char, c_int};
 
 use axerrno::{AxError, LinuxError, LinuxResult};
-use axfs::fops::OpenOptions;
+use axfs_ng::FS_CONTEXT;
+use axfs_ng_vfs::{Location, NodePermission};
+use axsync::RawMutex;
 use bitflags::bitflags;
-use linux_raw_sys::general::{AT_EMPTY_PATH, R_OK, W_OK, X_OK, stat, statx};
+use linux_raw_sys::general::{AT_EMPTY_PATH, R_OK, W_OK, X_OK, stat, statx, statfs, __kernel_fsid_t};
 
-use crate::path::resolve_path_with_parent;
 use crate::{
-    file::{Directory, File, FileLike, Kstat, get_file_like},
-    path::handle_file_path,
+    file::{Directory, File, FileLike, Kstat, get_file_like, resolve_at},
     ptr::{UserConstPtr, UserPtr, nullable},
 };
 
-fn stat_at_path(path: &str) -> LinuxResult<Kstat> {
-    let opts = OpenOptions::new().set_read(true);
-    match axfs::fops::File::open(path, &opts) {
-        Ok(file) => File::new(file, path.into()).stat(),
-        Err(AxError::IsADirectory) => {
-            let dir = axfs::fops::Directory::open_dir(path, &opts)?;
-            Directory::new(dir, path.into()).stat()
-        }
-        Err(e) => Err(e.into()),
-    }
-}
+// fn stat_at_path(path: &str) -> LinuxResult<Kstat> {
+//     let opts = OpenOptions::new().set_read(true);
+//     match axfs::fops::File::open(path, &opts) {
+//         Ok(file) => File::new(file, path.into()).stat(),
+//         Err(AxError::IsADirectory) => {
+//             let dir = axfs::fops::Directory::open_dir(path, &opts)?;
+//             Directory::new(dir, path.into()).stat()
+//         }
+//         Err(e) => Err(e.into()),
+//     }
+// }
 
 /// Get the file metadata by `path` and write into `statbuf`.
 ///
 /// Return 0 if success.
-pub fn sys_stat(path: UserConstPtr<c_char>, statbuf: UserPtr<stat>) -> LinuxResult<isize> {
-    let path = path.get_as_str()?;
-    debug!("sys_stat <= path: {}", path);
+// pub fn sys_stat(path: UserConstPtr<c_char>, statbuf: UserPtr<stat>) -> LinuxResult<isize> {
+//     let path = path.get_as_str()?;
+//     debug!("sys_stat <= path: {}", path);
 
-    *statbuf.get_as_mut()? = stat_at_path(path)?.into();
+//     *statbuf.get_as_mut()? = stat_at_path(path)?.into();
 
-    Ok(0)
-}
+//     Ok(0)
+// }
 
 /// Get file metadata by `fd` and write into `statbuf`.
 ///
@@ -48,10 +48,10 @@ pub fn sys_fstat(fd: i32, statbuf: UserPtr<stat>) -> LinuxResult<isize> {
 /// Get the metadata of the symbolic link and write into `buf`.
 ///
 /// Return 0 if success.
-pub fn sys_lstat(path: UserConstPtr<c_char>, statbuf: UserPtr<stat>) -> LinuxResult<isize> {
-    // TODO: symlink
-    sys_stat(path, statbuf)
-}
+// pub fn sys_lstat(path: UserConstPtr<c_char>, statbuf: UserPtr<stat>) -> LinuxResult<isize> {
+//     // TODO: symlink
+//     sys_stat(path, statbuf)
+// }
 
 pub fn sys_fstatat(
     dirfd: c_int,
@@ -65,16 +65,8 @@ pub fn sys_fstatat(
         dirfd, path, flags
     );
 
-    *statbuf.get_as_mut()? = if path.is_none_or(|s| s.is_empty()) {
-        if (flags & AT_EMPTY_PATH) == 0 {
-            return Err(LinuxError::ENOENT);
-        }
-        let f = get_file_like(dirfd)?;
-        f.stat()?.into()
-    } else {
-        let path = handle_file_path(dirfd, path.unwrap_or_default())?;
-        stat_at_path(path.as_str())?.into()
-    };
+    let statbuf = statbuf.get_as_mut()?;
+    *statbuf = resolve_at(dirfd, path, flags)?.stat()?.into();
 
     Ok(0)
 }
@@ -119,16 +111,8 @@ pub fn sys_statx(
         dirfd, path, flags
     );
 
-    *statxbuf.get_as_mut()? = if path.is_none_or(|s| s.is_empty()) {
-        if (flags & AT_EMPTY_PATH) == 0 {
-            return Err(LinuxError::ENOENT);
-        }
-        let f = get_file_like(dirfd)?;
-        f.stat()?.into()
-    } else {
-        let path = handle_file_path(dirfd, path.unwrap_or_default())?;
-        stat_at_path(path.as_str())?.into()
-    };
+    let statxbuf = statxbuf.get_as_mut()?;
+    *statxbuf = resolve_at(dirfd, path, flags)?.stat()?.into();
 
     Ok(0)
 }
@@ -188,27 +172,37 @@ impl FsType {
     const EXT4_SUPER_MAGIC: u32 = 0xEF53;
 }
 
-// TODO: [dummy] return dummy values
-pub fn sys_statfs(path: UserConstPtr<c_char>, buf: UserPtr<StatFs>) -> LinuxResult<isize> {
-    let path = path.get_as_str()?;
-    let _ = handle_file_path(-1, path)?;
-
-    // dummy data
-    let stat_fs = StatFs {
-        f_type: FsType::EXT4_SUPER_MAGIC as _,
-        f_bsize: 4096,
-        f_namelen: 255,
-        f_frsize: 4096,
-        f_blocks: 100000,
-        f_bfree: 50000,
-        f_bavail: 40000,
-        f_files: 1000,
-        f_ffree: 500,
-        ..Default::default()
+fn statfs(loc: &Location<RawMutex>, buf: UserPtr<statfs>) -> LinuxResult<()> {
+    let stat = loc.filesystem().stat()?;
+    let dest = buf.get_as_mut()?;
+    dest.f_type = stat.fs_type as _;
+    dest.f_bsize = stat.block_size as _;
+    dest.f_blocks = stat.blocks as _;
+    dest.f_bfree = stat.blocks_free as _;
+    dest.f_bavail = stat.blocks_available as _;
+    dest.f_files = stat.file_count as _;
+    dest.f_ffree = stat.free_file_count as _;
+    // TODO: fsid
+    dest.f_fsid = __kernel_fsid_t {
+        val: [0, loc.mountpoint().device() as _],
     };
+    dest.f_namelen = stat.name_length as _;
+    dest.f_frsize = stat.fragment_size as _;
+    dest.f_flags = stat.mount_flags as _;
+    Ok(())
+}
 
-    let buf = buf.get_as_mut()?;
-    *buf = stat_fs;
+
+// TODO: [dummy] return dummy values
+pub fn sys_statfs(path: UserConstPtr<c_char>, buf: UserPtr<statfs>) -> LinuxResult<isize> {
+    statfs(
+        &FS_CONTEXT
+            .lock()
+            .resolve(path.get_as_str()?)?
+            .mountpoint()
+            .root_location(),
+        buf,
+    )?;
 
     Ok(0)
 }
@@ -227,39 +221,29 @@ pub fn sys_faccessat2(
     flags: u32,
 ) -> LinuxResult<isize> {
     let path = nullable!(path.get_as_str())?;
+    let file = resolve_at(dirfd, path, flags)?;
 
     if mode == 0 {
         return Ok(0);
-    };
-
-    let mode = AccessFlags::from_bits(mode).ok_or(LinuxError::EINVAL)?;
-    let path = resolve_path_with_parent(dirfd, path.unwrap())?;
-    let mut options = OpenOptions::new();
-    options.read(true);
-    let permissions = if let Ok(file) = axfs::fops::File::open(&path, &options) {
-        file.get_attr()?.perm()
-    } else if let Ok(dir) = axfs::fops::Directory::open_dir(&path, &options) {
-        dir.get_attr()?.perm()
-    } else {
-        return Err(LinuxError::ENOENT);
-    };
-
-    let mut access = true;
-    if mode.contains(AccessFlags::R_OK) {
-        access |= permissions.owner_readable();
-    }
-    if mode.contains(AccessFlags::W_OK) {
-        access |= permissions.owner_writable();
-    }
-    if mode.contains(AccessFlags::X_OK) {
-        access |= permissions.owner_executable();
     }
 
-    if access {
-        Ok(0)
-    } else {
-        Err(LinuxError::EACCES)
+    let mut required_mode = NodePermission::empty();
+    if mode & R_OK != 0 {
+        required_mode |= NodePermission::OWNER_READ;
     }
+    if mode & W_OK != 0 {
+        required_mode |= NodePermission::OWNER_WRITE;
+    }
+    if mode & X_OK != 0 {
+        required_mode |= NodePermission::OWNER_EXEC;
+    }
+    let required_mode = required_mode.bits();
+    if (file.stat()?.mode as u16 & required_mode) != required_mode {
+        return Err(LinuxError::EACCES);
+    }
+
+    Ok(0)
+
 }
 
 bitflags! {

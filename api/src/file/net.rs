@@ -118,4 +118,9 @@ impl FileLike for Socket {
         }
         Ok(())
     }
+
+    fn flush(&self) -> LinuxResult<usize> {
+        Err(LinuxError::EPERM)
+    }
+    
 }

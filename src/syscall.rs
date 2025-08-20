@@ -27,6 +27,14 @@ fn handle_syscall(tf: &mut TrapFrame, syscall_num: usize) -> isize {
             tf.arg3().into(),
             tf.arg4() as _,
         ),
+
+        Sysno::symlinkat => sys_symlinkat(tf.arg0().into(), tf.arg1() as _, tf.arg2().into()),
+        Sysno::readlinkat => sys_readlinkat(
+            tf.arg0() as _,
+            tf.arg1().into(),
+            tf.arg2().into(),
+            tf.arg3() as _,
+        ),
         #[cfg(target_arch = "x86_64")]
         Sysno::link => sys_link(tf.arg0().into(), tf.arg1().into()),
         Sysno::unlinkat => sys_unlinkat(tf.arg0() as _, tf.arg1().into(), tf.arg2() as _),
@@ -102,14 +110,14 @@ fn handle_syscall(tf: &mut TrapFrame, syscall_num: usize) -> isize {
             tf.arg2() as _,
             tf.arg3() as _,
         ),
-        Sysno::copy_file_range => sys_copy_file_range(
-            tf.arg0() as _,
-            tf.arg1().into(),
-            tf.arg2() as _,
-            tf.arg3().into(),
-            tf.arg4() as _,
-            tf.arg5() as _,
-        ),
+        // Sysno::copy_file_range => sys_copy_file_range(
+        //     tf.arg0() as _,
+        //     tf.arg1().into(),
+        //     tf.arg2() as _,
+        //     tf.arg3().into(),
+        //     tf.arg4() as _,
+        //     tf.arg5() as _,
+        // ),
 
         // io mpx
         #[cfg(target_arch = "x86_64")]
@@ -138,14 +146,16 @@ fn handle_syscall(tf: &mut TrapFrame, syscall_num: usize) -> isize {
         ),
 
         // fs mount
-        Sysno::mount => sys_mount(
-            tf.arg0().into(),
-            tf.arg1().into(),
-            tf.arg2().into(),
-            tf.arg3() as _,
-            tf.arg4().into(),
-        ) as _,
-        Sysno::umount2 => sys_umount2(tf.arg0().into(), tf.arg1() as _) as _,
+        Sysno::mount => stub_bypass(syscall_num),
+        // Sysno::mount => sys_mount(
+        //     tf.arg0().into(),
+        //     tf.arg1().into(),
+        //     tf.arg2().into(),
+        //     tf.arg3() as _,
+        //     tf.arg4().into(),
+        // ) as _,
+        Sysno::umount2 => stub_bypass(syscall_num),
+        // Sysno::umount2 => sys_umount2(tf.arg0().into(), tf.arg1() as _) as _,
 
         // pipe
         Sysno::pipe2 => sys_pipe2(tf.arg0().into(), tf.arg1() as _),

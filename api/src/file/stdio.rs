@@ -139,6 +139,11 @@ impl super::FileLike for Stdin {
     fn set_nonblocking(&self, _nonblocking: bool) -> LinuxResult {
         Ok(())
     }
+
+    fn flush(&self) -> LinuxResult<usize> {
+        Err(LinuxError::EPERM)
+    }
+
 }
 
 impl super::FileLike for Stdout {
@@ -171,4 +176,9 @@ impl super::FileLike for Stdout {
     fn set_nonblocking(&self, _nonblocking: bool) -> LinuxResult {
         Ok(())
     }
+
+    fn flush(&self) -> LinuxResult<usize> {
+        Err(LinuxError::EPERM)
+    }
+
 }

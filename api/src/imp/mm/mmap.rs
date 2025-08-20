@@ -1,6 +1,7 @@
 use alloc::vec;
 use axerrno::{LinuxError, LinuxResult};
 use axhal::paging::MappingFlags;
+use axfs_ng::FileFlags;
 use axtask::{TaskExtRef, current};
 use linux_raw_sys::general::{
     MAP_ANONYMOUS, MAP_FIXED, MAP_NORESERVE, MAP_PRIVATE, MAP_SHARED, MAP_STACK, PROT_EXEC,
@@ -8,7 +9,7 @@ use linux_raw_sys::general::{
 };
 use memory_addr::{VirtAddr, VirtAddrRange};
 
-use crate::file::{File, FileLike};
+use crate::file::{File, FileLike, get_file_like};
 
 bitflags::bitflags! {
     /// `PROT_*` flags for use with [`sys_mmap`].
@@ -123,24 +124,34 @@ pub fn sys_mmap(
         !map_flags.contains(MmapFlags::ANONYMOUS)
     };
 
-    aspace.map_alloc(
-        start_addr,
-        aligned_length,
-        permission_flags.into(),
-        populate,
-    )?;
+    if !map_flags.contains(MmapFlags::SHARED) {
+        aspace.map_alloc(
+            start_addr,
+            aligned_length,
+            permission_flags.into(),
+            populate,
+        )?;
+    }
+    else {
+        aspace.map_shared(start_addr, aligned_length, permission_flags.into(), None)?;
+    } 
 
     if populate {
-        let file = File::from_fd(fd)?;
-        let file = file.inner();
-        let file_size = file.get_attr()?.size() as usize;
+        let file = get_file_like(fd)?;
+        let file_size = file.stat()?.size as usize;
+        let file = file
+            .into_any()
+            .downcast::<File>()
+            .map_err(|_| LinuxError::EBADF)?;
+        let mut file = file.inner();
+
         if offset < 0 || offset as usize >= file_size {
             return Err(LinuxError::EINVAL);
         }
         let offset = offset as usize;
         let length = core::cmp::min(length, file_size - offset);
         let mut buf = vec![0u8; length];
-        file.read_at(offset as u64, &mut buf)?;
+        file.read_at(&mut buf, offset as u64)?; //file...
         aspace.write(start_addr, &buf)?;
     }
     Ok(start_addr.as_usize() as _)

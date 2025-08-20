@@ -1,4 +1,4 @@
-mod fs;
+pub mod fs;
 mod net;
 mod pipe;
 mod stdio;
@@ -11,11 +11,12 @@ use axio::PollState;
 use axns::{ResArc, def_resource};
 use core::time::Duration;
 use flatten_objects::FlattenObjects;
-use linux_raw_sys::general::{stat, statx, statx_timestamp};
+use linux_raw_sys::general::{stat, statx, statx_timestamp, timespec};
 use spin::RwLock;
+use axfs_ng_vfs::DeviceId;
 
 pub use self::{
-    fs::{Directory, File},
+    fs::{Directory, File, with_fs, resolve_at},
     net::Socket,
     pipe::Pipe,
 };
@@ -33,11 +34,10 @@ pub struct Kstat {
     pub size: u64,
     pub blksize: u32,
     pub blocks: u64,
-    //TODO: when axfs is reconstructed, we will do this.
-    //pub rdev: DeviceId,
-    pub atime: Duration,
-    pub mtime: Duration,
-    pub ctime: Duration,
+    pub rdev: DeviceId,
+    pub st_atime: timespec,
+    pub st_mtime: timespec,
+    pub st_ctime: timespec,
 }
 
 impl Default for Kstat {
@@ -52,9 +52,19 @@ impl Default for Kstat {
             size: 0,
             blocks: 0,
             blksize: 4096,
-            atime: Duration::default(),
-            mtime: Duration::default(),
-            ctime: Duration::default(),
+            rdev: DeviceId::default(),
+            st_atime: timespec {
+                tv_sec: 0,
+                tv_nsec: 0,
+            },
+            st_mtime: timespec {
+                tv_sec: 0,
+                tv_nsec: 0,
+            },
+            st_ctime: timespec {
+                tv_sec: 0,
+                tv_nsec: 0,
+            },
         }
     }
 }
@@ -72,13 +82,14 @@ impl From<Kstat> for stat {
         stat.st_size = value.size as _;
         stat.st_blksize = value.blksize as _;
         stat.st_blocks = value.blocks as _;
+        stat.st_rdev = value.rdev.0 as _;
 
-        stat.st_atime = value.atime.as_secs() as _;
-        stat.st_atime_nsec = value.atime.subsec_nanos() as _;
-        stat.st_mtime = value.mtime.as_secs() as _;
-        stat.st_mtime_nsec = value.mtime.subsec_nanos() as _;
-        stat.st_ctime = value.ctime.as_secs() as _;
-        stat.st_ctime_nsec = value.ctime.subsec_nanos() as _;
+        stat.st_atime = value.st_atime.tv_sec as _;
+        stat.st_atime_nsec = value.st_atime.tv_nsec as _;
+        stat.st_mtime = value.st_mtime.tv_sec as _;
+        stat.st_mtime_nsec = value.st_mtime.tv_nsec as _;
+        stat.st_ctime = value.st_ctime.tv_sec as _;
+        stat.st_ctime_nsec = value.st_ctime.tv_nsec as _;
 
         stat
     }
@@ -87,7 +98,7 @@ impl From<Kstat> for stat {
 impl From<Kstat> for statx {
     fn from(value: Kstat) -> Self {
         // SAFETY: valid for statx
-        let mut statx: statx = unsafe { core::mem::zeroed() };
+         let mut statx: statx = unsafe { core::mem::zeroed() };
         statx.stx_blksize = value.blksize as _;
         statx.stx_attributes = value.mode as _;
         statx.stx_nlink = value.nlink as _;
@@ -97,19 +108,15 @@ impl From<Kstat> for statx {
         statx.stx_ino = value.ino as _;
         statx.stx_size = value.size as _;
         statx.stx_blocks = value.blocks as _;
-        //statx.stx_rdev_major = value.rdev.major();
-        //statx.stx_rdev_minor = value.rdev.minor();
 
-        fn time_to_statx(time: &Duration) -> statx_timestamp {
-            statx_timestamp {
-                tv_sec: time.as_secs() as _,
-                tv_nsec: time.subsec_nanos() as _,
-                __reserved: 0,
-            }
-        }
-        statx.stx_atime = time_to_statx(&value.atime);
-        statx.stx_ctime = time_to_statx(&value.ctime);
-        statx.stx_mtime = time_to_statx(&value.mtime);
+        statx.stx_rdev_major = value.rdev.major();
+
+        statx.stx_atime.tv_nsec = value.st_atime.tv_nsec as _;
+        statx.stx_atime.tv_sec = value.st_atime.tv_sec as _;
+        statx.stx_ctime.tv_nsec = value.st_ctime.tv_nsec as _;
+        statx.stx_ctime.tv_sec = value.st_ctime.tv_sec as _;
+        statx.stx_mtime.tv_nsec = value.st_mtime.tv_nsec as _;
+        statx.stx_mtime.tv_sec = value.st_mtime.tv_sec as _;
 
         statx.stx_dev_major = (value.dev >> 32) as _;
         statx.stx_dev_minor = value.dev as _;
@@ -126,6 +133,7 @@ pub trait FileLike: Send + Sync {
     fn into_any(self: Arc<Self>) -> Arc<dyn Any + Send + Sync>;
     fn poll(&self) -> LinuxResult<PollState>;
     fn set_nonblocking(&self, nonblocking: bool) -> LinuxResult;
+    fn flush(&self) -> LinuxResult<usize>;
 
     fn from_fd(fd: c_int) -> LinuxResult<Arc<Self>>
     where
@@ -190,7 +198,16 @@ pub fn close_file_like(fd: c_int) -> LinuxResult {
         .remove(fd as usize)
         .ok_or(LinuxError::EBADF)?;
     debug!("close_file_like <= count: {}", Arc::strong_count(&f));
+    drop(f);
     Ok(())
+}
+
+pub fn close_all_filelike() {
+    let mut fd_table = FD_TABLE.write();
+    let all_ids: Vec<_> = fd_table.ids().collect();
+    for id in all_ids {
+        drop(fd_table.remove(id));
+    }
 }
 
 #[ctor_bare::register_ctor]

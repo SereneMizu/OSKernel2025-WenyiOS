@@ -5,22 +5,22 @@ use core::{
 
 use alloc::ffi::CString;
 use axerrno::{LinuxError, LinuxResult};
-use axfs::fops::DirEntry;
+use axfs_ng::FS_CONTEXT;
+use axfs_ng_vfs::{MetadataUpdate, NodePermission, NodeType, path::Path};
 use axhal::time::wall_time;
 use core::time::Duration;
 use linux_raw_sys::general::{
     AT_FDCWD, AT_REMOVEDIR, DT_BLK, DT_CHR, DT_DIR, DT_FIFO, DT_LNK, DT_REG, DT_SOCK, DT_UNKNOWN,
     RENAME_EXCHANGE, RENAME_NOREPLACE, RENAME_WHITEOUT, UTIME_NOW, UTIME_OMIT, linux_dirent64,
-    timespec,
+    timespec, AT_EMPTY_PATH
 };
 
 use bitflags::bitflags;
 
-use crate::file::{File, get_file_like};
+use crate::file::{File, get_file_like, resolve_at};
 use crate::time::TimeValueLike;
 use crate::{
-    file::{Directory, FileLike},
-    path::{HARDLINK_MANAGER, handle_file_path, resolve_path_with_parent},
+    file::{Directory, FileLike, fs::with_fs},
     ptr::{UserConstPtr, UserPtr, nullable},
 };
 
@@ -41,8 +41,14 @@ pub fn sys_chdir(path: UserConstPtr<c_char>) -> LinuxResult<isize> {
     let path = path.get_as_str()?;
     debug!("sys_chdir <= {:?}", path);
 
-    axfs::api::set_current_dir(path)?;
-    Ok(0)
+    with_fs(AT_FDCWD, |fs| {
+        let entry = fs.resolve(path)?;
+        fs.set_current_dir(entry)?;
+        Ok(0)
+    })
+    .inspect_err(|err| {
+        warn!("Failed to change directory: {err:?}");
+    })
 }
 
 #[cfg(target_arch = "x86_64")]
@@ -61,35 +67,40 @@ pub fn sys_mkdirat(dirfd: i32, path: UserConstPtr<c_char>, mode: u32) -> LinuxRe
         warn!("directory mode not supported.");
     }
 
-    let path = handle_file_path(dirfd, path)?;
-    axfs::api::create_dir(path.as_str())?;
+    let mode = NodePermission::from_bits(mode as u16).ok_or(LinuxError::EINVAL)?;
 
-    Ok(0)
+    with_fs(dirfd, |fs| {
+        fs.create_dir(path, mode)?;
+        Ok(0)
+    })
+    .inspect_err(|err| {
+        warn!("Failed to create directory {path}: {err:?}");
+    })
 }
 
-#[allow(dead_code)]
-#[repr(u8)]
-#[derive(Debug, Clone, Copy)]
-pub enum FileType {
-    Unknown = DT_UNKNOWN as u8,
-    Fifo = DT_FIFO as u8,
-    Chr = DT_CHR as u8,
-    Dir = DT_DIR as u8,
-    Blk = DT_BLK as u8,
-    Reg = DT_REG as u8,
-    Lnk = DT_LNK as u8,
-    Socket = DT_SOCK as u8,
-}
+// #[allow(dead_code)]
+// #[repr(u8)]
+// #[derive(Debug, Clone, Copy)]
+// pub enum FileType {
+//     Unknown = DT_UNKNOWN as u8,
+//     Fifo = DT_FIFO as u8,
+//     Chr = DT_CHR as u8,
+//     Dir = DT_DIR as u8,
+//     Blk = DT_BLK as u8,
+//     Reg = DT_REG as u8,
+//     Lnk = DT_LNK as u8,
+//     Socket = DT_SOCK as u8,
+// }
 
-impl From<axfs::api::FileType> for FileType {
-    fn from(ft: axfs::api::FileType) -> Self {
-        match ft {
-            ft if ft.is_dir() => FileType::Dir,
-            ft if ft.is_file() => FileType::Reg,
-            _ => FileType::Unknown,
-        }
-    }
-}
+// impl From<axfs::api::FileType> for FileType {
+//     fn from(ft: axfs::api::FileType) -> Self {
+//         match ft {
+//             ft if ft.is_dir() => FileType::Dir,
+//             ft if ft.is_file() => FileType::Reg,
+//             _ => FileType::Unknown,
+//         }
+//     }
+// }
 
 // Directory buffer for getdents64 syscall
 struct DirBuffer<'a> {
@@ -106,7 +117,7 @@ impl<'a> DirBuffer<'a> {
         self.buf.len().saturating_sub(self.offset)
     }
 
-    fn write_entry(&mut self, d_type: FileType, name: &[u8]) -> bool {
+    fn write_entry(&mut self, d_ino: u64, d_off: i64, d_type: NodeType, name: &[u8]) -> bool {
         const NAME_OFFSET: usize = offset_of!(linux_dirent64, d_name);
 
         let len = NAME_OFFSET + name.len() + 1;
@@ -119,9 +130,8 @@ impl<'a> DirBuffer<'a> {
         unsafe {
             let entry_ptr = self.buf.as_mut_ptr().add(self.offset);
             entry_ptr.cast::<linux_dirent64>().write(linux_dirent64 {
-                // FIXME: real inode number
-                d_ino: 1,
-                d_off: 0,
+                d_ino,
+                d_off,
                 d_reclen: len as _,
                 d_type: d_type as _,
                 d_name: Default::default(),
@@ -135,51 +145,36 @@ impl<'a> DirBuffer<'a> {
         self.offset += len;
         true
     }
+
 }
 
 pub fn sys_getdents64(fd: i32, buf: UserPtr<u8>, len: usize) -> LinuxResult<isize> {
     // if axtask::current().name() == "busybox" {
     //     return Ok(0);
     // } //hack
-    let buf = buf.get_as_mut_slice(len)?;
+    let buf = buf.get_as_mut()?;
     debug!(
         "sys_getdents64 <= fd: {}, buf: {:p}, len: {}",
         fd,
-        buf.as_ptr(),
-        buf.len()
+        buf,
+        len,
     );
 
-    let mut buffer = DirBuffer::new(buf);
+    let mut buffer =
+        unsafe { DirBuffer::new(core::slice::from_raw_parts_mut(buf, len)) };
 
     let dir = Directory::from_fd(fd)?;
-
-    let mut last_dirent = dir.last_dirent();
-    if let Some(ent) = last_dirent.take() {
-        if !buffer.write_entry(ent.entry_type().into(), ent.name_as_bytes()) {
-            *last_dirent = Some(ent);
-            return Err(LinuxError::EINVAL);
-        }
-    }
-
-    let mut inner = dir.inner();
-    loop {
-        let mut dirents = [DirEntry::default()];
-        let cnt = inner.read_dir(&mut dirents)?;
-        if cnt == 0 {
-            break;
-        }
-
-        let [ent] = dirents;
-        if !buffer.write_entry(ent.entry_type().into(), ent.name_as_bytes()) {
-            *last_dirent = Some(ent);
-            break;
-        }
-    }
-
-    if last_dirent.is_some() && buffer.offset == 0 {
-        return Err(LinuxError::EINVAL);
-    }
+    let mut dir_pos = dir.position();
+    dir.inner()
+        .read_dir(*dir_pos as _, &mut |name: &str, ino, node_type, offset| {
+            if !buffer.write_entry(ino, offset as _, node_type, name.as_bytes()) {
+                return false;
+            }
+            *dir_pos = offset;
+            true
+        })?;
     Ok(buffer.offset as _)
+
 }
 
 /// create a link from new_path to old_path
@@ -194,23 +189,29 @@ pub fn sys_linkat(
     new_path: UserConstPtr<c_char>,
     flags: i32,
 ) -> LinuxResult<isize> {
-    let old_path = old_path.get_as_str()?;
+    let old_ppath = old_path.get_as_str()?;
     let new_path = new_path.get_as_str()?;
+
     debug!(
         "sys_linkat <= old_dirfd: {}, old_path: {}, new_dirfd: {}, new_path: {}, flags: {}",
-        old_dirfd, old_path, new_dirfd, new_path, flags
+        old_dirfd, old_ppath, new_dirfd, new_path, flags
     );
+
+    let old_path = nullable!(old_path.get_as_str())?;
 
     if flags != 0 {
         warn!("Unsupported flags: {flags}");
     }
 
-    // handle old path
-    let old_path = handle_file_path(old_dirfd, old_path)?;
-    // handle new path
-    let new_path = handle_file_path(new_dirfd, new_path)?;
+    let old = resolve_at(old_dirfd, old_path, flags.try_into().unwrap())?
+        .into_file()
+        .ok_or(LinuxError::EBADF)?;
+    if old.is_dir() {
+        return Err(LinuxError::EPERM);
+    }
+    let (new_dir, new_name) = with_fs(new_dirfd, |fs| fs.resolve_nonexistent(new_path.into()))?;
 
-    HARDLINK_MANAGER.create_link(&new_path, &old_path)?;
+    new_dir.link(new_name, &old)?;
 
     Ok(0)
 }
@@ -234,22 +235,15 @@ pub fn sys_unlinkat(dirfd: c_int, path: UserConstPtr<c_char>, flags: u32) -> Lin
         dirfd, path, flags
     );
 
-    let path = handle_file_path(dirfd, path)?;
-
-    if flags == AT_REMOVEDIR {
-        axfs::api::remove_dir(path.as_str())?;
-    } else {
-        let metadata = axfs::api::metadata(path.as_str())?;
-        if metadata.is_dir() {
-            return Err(LinuxError::EISDIR);
+    with_fs(dirfd, |fs| {
+        if flags == AT_REMOVEDIR as _ {
+            fs.remove_dir(path)?;
         } else {
-            debug!("unlink file: {:?}", path);
-            HARDLINK_MANAGER
-                .remove_link(&path)
-                .ok_or(LinuxError::ENOENT)?;
+            fs.remove_file(path)?;
         }
-    }
-    Ok(0)
+        Ok(0)
+    })
+
 }
 
 #[cfg(target_arch = "x86_64")]
@@ -268,7 +262,10 @@ pub fn sys_getcwd(buf: UserPtr<u8>, size: usize) -> LinuxResult<isize> {
         return Ok(0);
     };
 
-    let cwd = CString::new(axfs::api::current_dir()?).map_err(|_| LinuxError::EINVAL)?;
+    let cwd = FS_CONTEXT.lock().current_dir().absolute_path()?;
+    debug!("sys_getcwd => cwd: {}", cwd);
+
+    let cwd = CString::new(cwd.as_str()).map_err(|_| LinuxError::EINVAL)?;
     let cwd = cwd.as_bytes_with_nul();
 
     if cwd.len() <= buf.len() {
@@ -309,24 +306,20 @@ pub fn sys_renameat2(
     old_path: UserConstPtr<c_char>,
     new_dirfd: i32,
     new_path: UserConstPtr<c_char>,
-    flags: u32,
+    _flags: u32,
 ) -> LinuxResult<isize> {
     let old_path = old_path.get_as_str()?;
     let new_path = new_path.get_as_str()?;
-    let flags = RenameFlags::from_bits_truncate(flags);
     debug!(
         "sys_renameat2 <= old_dirfd: {}, old_path: {:?}, new_dirfd: {}, new_path: {}, flags: {:#?}",
-        old_dirfd, old_path, new_dirfd, new_path, flags
+        old_dirfd, old_path, new_dirfd, new_path, _flags
     );
 
-    let old_path = resolve_path_with_parent(old_dirfd, old_path)?;
-    let new_path = resolve_path_with_parent(new_dirfd, new_path)?;
+    let (old_dir, old_name) = with_fs(old_dirfd, |fs| fs.resolve_parent(Path::new(old_path)))?;
+    let (new_dir, new_name) = with_fs(new_dirfd, |fs| fs.resolve_nonexistent(new_path.into()))?;
 
-    if flags.contains(RenameFlags::NOREPLACE) && axfs::api::metadata(&new_path).is_ok() {
-        return Err(LinuxError::EEXIST);
-    }
-    // TODO:`EXCHANGE` and `WHITEOUT`
-    axfs::api::rename(&old_path, &new_path)?;
+    old_dir.rename(&old_name, &new_dir, new_name)?;
+
     Ok(0)
 }
 
@@ -334,7 +327,7 @@ pub fn sys_utimensat(
     dir_fd: i32,
     path: UserConstPtr<c_char>,
     times: UserConstPtr<timespec>,
-    _flags: u32,
+    mut _flags: u32,
 ) -> LinuxResult<isize> {
     fn utime_to_duration(time: &timespec) -> Option<Duration> {
         match time.tv_nsec {
@@ -359,20 +352,49 @@ pub fn sys_utimensat(
         return Ok(0);
     }
 
-    if path.is_null() {
-        let file = get_file_like(dir_fd)?.into_any();
-        let file = file.downcast_ref::<File>();
-        let file = file.ok_or(LinuxError::ENFILE)?;
-        if let Some(atime) = atime {
-            *file.atime.lock() = atime.into();
-        }
-        if let Some(mtime) = mtime {
-            *file.mtime.lock() = mtime.into();
-        }
-    } else {
-        let path = path.get_as_str()?;
-        let file_path = resolve_path_with_parent(dir_fd, path)?;
-        warn!("[sys_utimensat] not support path: {file_path:?}");
+    let path = nullable!(path.get_as_str())?;
+    if path.is_none() {
+        _flags |= AT_EMPTY_PATH;
     }
+    resolve_at(dir_fd, path, _flags)?
+        .into_file()
+        .ok_or(LinuxError::EBADF)?
+        .update_metadata(MetadataUpdate {
+            atime,
+            mtime,
+            ..Default::default()
+        })?;
+
     Ok(0)
+}
+
+pub fn sys_symlinkat(
+    target: UserConstPtr<c_char>,
+    new_dirfd: i32,
+    linkpath: UserConstPtr<c_char>,
+) -> LinuxResult<isize> {
+    let target = target.get_as_str()?;
+    let linkpath = linkpath.get_as_str()?;
+
+    with_fs(new_dirfd, |fs| {
+        fs.symlink(target, linkpath)?;
+        Ok(0)
+    })
+}
+pub fn sys_readlinkat(
+    dirfd: i32,
+    path: UserConstPtr<c_char>,
+    buf: UserPtr<u8>,
+    size: usize,
+) -> LinuxResult<isize> {
+    let path = path.get_as_str()?;
+    let buf = buf.get_as_mut_slice(size)?;
+
+    with_fs(dirfd, |fs| {
+        let entry = fs.resolve_no_follow(path)?;
+        let link = entry.read_link()?;
+        let read = size.min(link.len());
+        buf[..read].copy_from_slice(&link.as_bytes()[..read]);
+        Ok(read as isize)
+    })
 }
