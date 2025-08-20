@@ -115,7 +115,7 @@ pub fn load_user_app(
     }
     let file_data = FS_CONTEXT.lock().read(
         if args[0].starts_with("/busybox") || args[0].starts_with("/bin/") || args[0] == "busybox" {
-            "/bin/busybox"
+            "/musl/busybox"
         } else {
             args[0].as_str()
         },
