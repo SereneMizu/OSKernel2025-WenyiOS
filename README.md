@@ -6,13 +6,13 @@ WenyiOS 是一款采用 Rust 语言编写、基于 ArceOS 微内核生态实现�
 
 # 部分仓库分支
 
-|   分支    |      用途      |
-| :-------: | :------------: |
-|    ltp    |    测试 ltp    |
-|  axfs-ng  | 迁移到 axfs-ng |
-| board-vf2 |                |
-| board-2k1 |                |
-|   main    |    上游仓库    |
+|   分支    |       用途       |
+| :-------: | :--------------: |
+|    ltp    |     测试 ltp     |
+|  axfs-ng  |  迁移到 axfs-ng  |
+| board-vf2 | VisionFive 2适配 |
+| board-2k1 |  龙芯星云板适配  |
+|   main    |     上游仓库     |
 
 # 文档
 
@@ -33,6 +33,6 @@ WenyiOS 是一款采用 Rust 语言编写、基于 ArceOS 微内核生态实现�
 | visionfive 2 网卡驱动 |          https://github.com/mingyang91/axdriver_crates          |
 | visionfive 2 sd 驱动  |           https://github.com/os-module/visionfive2-sd           |
 |   starry next 仓库    |              https://github.com/oscomp/starry-next              |
-|    龙芯星云板驱动     |              github.com/Tikifire/ls2k1000la_driver              |
+|    龙芯星云板驱动     |          https://github.com/Tikifire/ls2k1000la_driver          |
 |   2k1000la 设备地址   |        https://github.com/LoongsonLab/StarryOS-LoongArch        |
 | visionfive 2 sd 适配  | https://gitlab.eduxiji.net/rusttrusthuster/oskernel2024-trustos |
